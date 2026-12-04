@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ma journée VLG</title>
+<meta name="theme-color" content="#96154A">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<style>
+@font-face{font-family:Barlow;font-weight:400;font-display:swap;src:url(fonts/barlow-400.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:500 600;font-display:swap;src:url(fonts/barlow-600.woff2) format("woff2")}
+@font-face{font-family:Barlow;font-weight:700;font-display:swap;src:url(fonts/barlow-700.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:500 600;font-display:swap;src:url(fonts/barlowc-600.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(fonts/barlowc-700.woff2) format("woff2")}
+/* VOICE: outil de terrain, net et rapide, pas de décor.
+   IDEA: la feuille de route d'un chef de quai — heures en marge, cases à cocher franches.
+   COLOUR and TYPE: bordeaux dominant, jaune signal pour l'action, fond neutre ; Barlow Condensed pour les heures, Barlow pour le texte.
+   LAYOUT: une colonne de 720px max, barre d'onglets en bas comme une appli, bouton micro jaune toujours à portée de pouce. */
+:root{color-scheme:light dark;--bord:#96154A;--bord2:light-dark(#7a0f3b,#b8306a);--jaune:#FFCD00;--bg:light-dark(#f2f0ed,#141011);--card:light-dark(#fff,#1f191b);--ink:light-dark(#1d1416,#f2ebed);--mute:light-dark(#6b6064,#a99da1);--line:light-dark(#e3ddda,#352b2e);--ok:light-dark(#1d7a43,#4cc07c);--ko:light-dark(#c42828,#ff7070);--rep:light-dark(#a86200,#f0a840);--okbg:light-dark(#e3f4ea,#173222);--kobg:light-dark(#fde7e7,#3a1a1a);--repbg:light-dark(#fff0d6,#3a2c12)}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html{overscroll-behavior-y:none}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(84px + env(safe-area-inset-bottom))}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--jaune);outline-offset:2px}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+.btn{min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.btn.pri{background:var(--bord);border-color:var(--bord);color:#fff}
+.btn.jau{background:var(--jaune);border-color:var(--jaune);color:#1d1416}
+.btn.dng{color:var(--ko)}
+.muted{color:var(--mute)}
+h2{font:600 22px/1.15 "Barlow Condensed",sans-serif;margin:24px 0 10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{background:var(--bord);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 0 18px}
+.top .nav{display:flex;align-items:center;gap:8px}
+.top .nav button{background:rgba(255,255,255,.14);border:0;color:#fff;width:44px;height:44px;border-radius:10px;font-size:22px}
+.top .date{flex:1;text-align:center}
+.top .date b{display:block;font:700 26px/1.05 "Barlow Condensed",sans-serif}
+.top .date small{opacity:.8}
+.prog{display:flex;align-items:center;gap:12px;margin-top:14px}
+.bar{flex:1;height:10px;border-radius:5px;background:rgba(255,255,255,.2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--jaune);width:0;transition:width .4s}
+.prog b{font:700 22px "Barlow Condensed",sans-serif;white-space:nowrap}
+.now{margin-top:10px;font-size:15px;opacity:.95;min-height:20px}
+.sync{font-size:12px;opacity:.85;text-align:center;margin-top:6px;min-height:14px}
+.sync button{background:var(--jaune);color:#1d1416;border:0;border-radius:8px;padding:6px 12px;font-weight:700;font-size:13px;margin-left:6px}
+
+.alert{position:sticky;top:0;z-index:30;background:var(--jaune);color:#1d1416;padding:10px 0;box-shadow:0 2px 10px rgba(0,0,0,.2)}
+.alert .wrap{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.alert p{margin:0;flex:1 1 220px;font-weight:600}
+.alert .btn{min-height:40px;border:0}
+
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:62px 48px 1fr 44px;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 4px 6px 10px;margin:8px 0;transition:background .2s}
+.row .hr{font:600 21px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
+.row .tx b{font-weight:600;display:block;overflow-wrap:anywhere}
+.row .tx small{font-size:13px;color:var(--mute)}
+.chk{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;display:grid;place-items:center}
+.chk svg{width:24px;height:24px;opacity:0}
+.more{width:44px;height:44px;border:0;background:transparent;font-size:22px;color:var(--mute);border-radius:10px}
+.row.f{background:var(--okbg)}.row.f .chk{background:var(--ok);border-color:var(--ok);color:#fff}.row.f .chk svg{opacity:1}.row.f .tx b{text-decoration:line-through;text-decoration-color:var(--ok)}
+.row.n{background:var(--kobg)}.row.n .chk{border-color:var(--ko)}
+.row.r{background:var(--repbg)}.row.r .chk{border-color:var(--rep)}
+.row.late .hr{color:var(--ko)}
+.row.cur{border:2px solid var(--jaune);box-shadow:0 0 0 3px rgba(255,205,0,.25)}
+.meet{border:1px solid var(--line);border-radius:14px;padding:4px 8px 6px;margin:8px 0;background:light-dark(#f7eef2,#261a1f)}
+.meet>.row{margin:4px 0 6px;border-color:transparent}
+.meet .sub{list-style:none;margin:0;padding:0 0 0 18px;border-left:3px solid var(--bord)}
+.meet .sub .row{grid-template-columns:48px 1fr 44px;margin:6px 0}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:6px;margin-left:6px;vertical-align:1px}
+.tag.n{background:var(--ko);color:#fff}.tag.r{background:var(--rep);color:#fff}
+.empty{text-align:center;padding:48px 16px;color:var(--mute)}
+
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0}
+.note .meta{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:var(--mute);flex-wrap:wrap}
+.note p{margin:6px 0 8px;white-space:pre-wrap;overflow-wrap:anywhere}
+.ph{display:flex;gap:8px;overflow-x:auto;margin:6px 0}
+.ph img{height:84px;width:auto;border-radius:8px;border:1px solid var(--line);cursor:pointer;flex:none}
+.acts{display:flex;gap:8px;flex-wrap:wrap}
+.seg{display:flex;gap:6px;margin:8px 0;flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);background:var(--card);font-weight:600}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.act .meta{font-size:13px;color:var(--mute)}
+.act.late{border-left:5px solid var(--ko)}
+.act.done{opacity:.6}.act.done b{text-decoration:line-through}
+.chip{min-height:36px;padding:0 12px;border-radius:18px;border:0;font-weight:600;font-size:14px}
+.chip.afaire{background:var(--line)}.chip.encours{background:var(--repbg);color:var(--rep)}.chip.fait{background:var(--okbg);color:var(--ok)}
+
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px;margin-top:16px}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.kpi small{color:var(--mute);font-size:13px;display:block}
+.kpi b{font:700 clamp(28px,6vw,36px)/1.1 "Barlow Condensed",sans-serif}
+.kpi b.bad{color:var(--ko)}
+.wk{display:grid;grid-template-columns:44px 1fr 64px;gap:8px;align-items:center;margin:6px 0;font-size:15px}
+.wk .tr{height:22px;background:var(--line);border-radius:6px;overflow:hidden;position:relative}
+.wk .tr i{position:absolute;inset:0 auto 0 0;background:var(--bord)}
+.wk .num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.wk.today{font-weight:700}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:12px;overflow:hidden;font-size:15px}
+th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left}
+th{font-size:13px;color:var(--mute);font-weight:600}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.bad{color:var(--ko);font-weight:700}
+.miss{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+
+.trow{display:grid;grid-template-columns:64px 1fr auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0;width:100%;text-align:left}
+.trow .hr{font:600 20px "Barlow Condensed",sans-serif}
+.trow small{display:block;color:var(--mute);font-size:13px}
+.trow.off{opacity:.5}
+.bell{width:18px;height:18px;color:var(--bord2)}
+.save p{margin:4px 0 10px;font-size:14px}
+
+.fab{position:fixed;right:max(16px,calc(50vw - 344px));bottom:calc(86px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;border:0;background:var(--jaune);color:#1d1416;box-shadow:0 6px 18px rgba(0,0,0,.28);display:grid;place-items:center;z-index:20}
+.fab svg{width:30px;height:30px}
+.tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:25}
+.tabs a{flex:1;max-width:144px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-size:12.5px;font-weight:600;position:relative}
+.tabs a svg{width:24px;height:24px}
+.tabs a[aria-current=page]{color:var(--bord2)}
+.tabs a[aria-current=page]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;background:var(--bord2);border-radius:0 0 3px 3px}
+.badge{position:absolute;top:8px;left:calc(50% + 6px);background:var(--ko);color:#fff;border-radius:9px;font-size:11px;min-width:18px;height:18px;padding:0 5px;display:grid;place-items:center}
+
+.sheet{position:fixed;inset:0;background:rgba(10,5,7,.55);z-index:40;display:flex;align-items:flex-end;justify-content:center}
+.panel{background:var(--card);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.sheet{align-items:center}.panel{border-radius:18px}}
+.panel h3{font:700 24px/1.1 "Barlow Condensed",sans-serif;margin:0 0 12px}
+.fld{display:block;margin:12px 0}
+.fld>span{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
+.fld input:not([type=checkbox]),.fld select,.fld textarea{width:100%;min-height:44px;font-size:16px;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+.fld textarea{min-height:130px;resize:vertical}
+.ck{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.ck input{width:22px;height:22px;accent-color:var(--bord)}
+.days{display:flex;gap:6px;flex-wrap:wrap}
+.days button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-weight:700}
+.days button[aria-pressed=true]{background:var(--bord);color:#fff;border-color:var(--bord)}
+.ov{display:grid;grid-template-columns:90px 1fr;gap:8px;align-items:center;margin:6px 0}
+.foot{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+.foot .grow{flex:1}
+.mic{width:100%;min-height:64px;border-radius:14px;border:0;background:var(--bord);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
+.mic.on{background:var(--ko);animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 8px rgba(196,40,40,.25)}}
+.live{color:var(--mute);font-style:italic;min-height:20px;margin:6px 0}
+.menu button{display:block;width:100%;text-align:left;min-height:52px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:transparent;font-size:17px;font-weight:600}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-size:15px;max-width:90vw}
+.big img{width:100%;border-radius:10px}
+</style>
+</head>
+<body>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <div class="nav" id="dnav">
+      <button id="prev" aria-label="Jour précédent">‹</button>
+      <div class="date"><b id="dtitle">Aujourd'hui</b><small id="dsub"></small></div>
+      <button id="next" aria-label="Jour suivant">›</button>
+    </div>
+    <div class="prog" id="dprog"><div class="bar"><i id="pbar"></i></div><b id="pnum">0 / 0</b></div>
+    <div class="now" id="nowline"></div>
+    <div class="sync" id="sync"></div>
+  </div>
+</header>
+
+<div class="alert" id="alert" hidden><div class="wrap"><p id="alertTxt"></p><button class="btn pri" id="alertDone">Fait</button><button class="btn" id="alertOk">OK</button></div></div>
+
+<main class="wrap" id="v-jour" data-view>
+  <div class="tools">
+    <button class="btn" id="todayBtn">Aujourd'hui</button>
+    <button class="btn" id="readBtn" hidden>Lis-moi ma journée</button>
+  </div>
+  <ul class="list" id="dayList"></ul>
+</main>
+
+<main class="wrap" id="v-notes" data-view hidden>
+  <h2>Notes terrain</h2>
+  <div class="seg" id="nseg"><button data-f="a" aria-pressed="true">À traiter</button><button data-f="t" aria-pressed="false">Traitées</button></div>
+  <div id="noteList"></div>
+</main>
+
+<main class="wrap" id="v-actions" data-view hidden>
+  <h2>Actions à suivre</h2>
+  <div class="tools"><button class="btn pri" id="addAct">+ Nouvelle action</button></div>
+  <div class="seg" id="aseg"><button data-f="o" aria-pressed="true">En cours</button><button data-f="c" aria-pressed="false">Terminées</button></div>
+  <div id="actList"></div>
+</main>
+
+<main class="wrap" id="v-bilan" data-view hidden>
+  <div class="kpis" id="kpis"></div>
+  <h2>Cette semaine</h2>
+  <div id="week"></div>
+  <h2>À rattraper (7 derniers jours)</h2>
+  <div id="miss"></div>
+  <h2 id="mtitle">Ce mois-ci, tâche par tâche</h2>
+  <table id="mtab"></table>
+</main>
+
+<main class="wrap" id="v-taches" data-view hidden>
+  <h2>Mes tâches</h2>
+  <p class="muted" style="margin:0 0 8px">Touche une tâche pour la modifier. Les modifications s'appliquent à partir d'aujourd'hui ; ce que tu as déjà coché reste enregistré.</p>
+  <div class="tools"><button class="btn pri" id="addTask">+ Ajouter une tâche</button></div>
+  <div id="taskList"></div>
+  <h2>Sauvegarde et réglages</h2>
+  <div class="card save">
+    <p>Tes données sont gardées <b>sur ce téléphone uniquement</b>. Fais une sauvegarde de temps en temps : elle te permet de tout récupérer si tu changes de téléphone ou réinstalles l'appli.</p>
+    <p class="muted" id="lastSave"></p>
+    <div class="acts">
+      <button class="btn pri" id="expBtn">Sauvegarder mes données</button>
+      <label class="btn" style="display:inline-flex;align-items:center"><input type="file" id="impFile" accept=".json,application/json" hidden>Restaurer une sauvegarde</label>
+    </div>
+  </div>
+  <div class="card save">
+    <p>Notifications : le téléphone affiche les rappels même si tu es sur une autre appli, tant que « Ma journée » n'est pas fermée.</p>
+    <div class="acts"><button class="btn" id="notifBtn">Activer les notifications</button></div>
+  </div>
+</main>
+
+<button class="fab" id="fab" aria-label="Nouvelle note terrain"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+<nav class="tabs" aria-label="Sections">
+  <a href="#jour" data-tab="jour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M8 12l2.5 2.5L16 9"/></svg>Ma journée</a>
+  <a href="#notes" data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v12l-5 5H5z"/><path d="M14 21v-5h5M8 9h8M8 13h5"/></svg>Notes<span class="badge" id="bNotes" hidden></span></a>
+  <a href="#actions" data-tab="actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg>Actions<span class="badge" id="bActs" hidden></span></a>
+  <a href="#bilan" data-tab="bilan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Bilan</a>
+  <a href="#taches" data-tab="taches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Tâches</a>
+</nav>
+
+<div class="sheet" id="sheet" hidden><div class="panel" id="panel" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+{
+const DEF=[
+ {id:"t01",title:"Tour terrain sécurité n°1",days:[1,2,3,4,5],time:"11:00",times:{1:"08:00"},tour:true},
+ {id:"t02",title:"Point / passation avec le chef d'équipe matin",days:[1,2,3,4,5],time:"11:00",times:{1:"08:00"}},
+ {id:"t03",title:"Préparer la réunion weekly",days:[1],time:"09:00",rappel:true},
+ {id:"t04",title:"Réunion weekly (11:30 – 12:30)",days:[1],time:"11:30",reunion:true},
+ {id:"t05",title:"Réunion daily (11:30 – 12:15)",days:[2,3,4,5],time:"11:30",reunion:true},
+ {id:"t06",title:"Traitement des mails et demandes",days:[1,2,3,4,5],time:"11:30",pendant:true},
+ {id:"t07",title:"Contrôle des tours de quai réalisés",days:[1,2,3,4,5],time:"11:30",pendant:true},
+ {id:"t08",title:"Contrôle des réponses AVA",days:[1,2,3,4,5],time:"11:30",pendant:true},
+ {id:"t09",title:"Contrôle des réponses NI",days:[1,2,3,4,5],time:"11:30",pendant:true},
+ {id:"t10",title:"Contrôle de la maintenance méca",days:[1,2,3,4,5],time:"11:30",pendant:true},
+ {id:"t11",title:"Contrôle de la ronde méca",days:[1,2,3,4,5],time:"11:30",pendant:true},
+ {id:"t12",title:"Préparer le Point 5 APM et le transmettre au chef d'équipe",days:[1,2,3,4,5],time:"12:15",times:{1:"12:30"},rappel:true},
+ {id:"t13",title:"Pointage présences / absences APM",days:[1,2,3,4,5],time:"13:15",rappel:true},
+ {id:"t14",title:"Point employé d'exploitation : saisie des heures, prévisions, effectifs",days:[1,2,3,4,5],time:"14:00",rappel:true},
+ {id:"t15",title:"Préparer les effectifs semaine suivante et les envoyer aux équipes",days:[1],time:"14:30",rappel:true},
+ {id:"t16",title:"Relancer les équipes sans retour sur les effectifs",days:[2],time:"14:45",rappel:true},
+ {id:"t17",title:"Échéance : effectifs semaine suivante finalisés",days:[3],time:"15:00",rappel:true},
+ {id:"t18",title:"Tour terrain sécurité n°2",days:[1,2,3,4,5],time:"15:00",rappel:true,tour:true},
+ {id:"t19",title:"Suivi des indicateurs de production",days:[1,2,3,4,5],time:"16:00"},
+ {id:"t20",title:"Reporting de fin de journée",days:[1,2,3,4,5],time:"18:00",times:{1:"17:00"},rappel:true},
+ {id:"t21",title:"Passation APM → nuit",days:[1,2,3,4,5],time:"18:15",times:{1:"17:15"}},
+ {id:"t22",title:"Reporting de la veille",days:[1,2,3,4,5],time:"12:45",rappel:true},
+ {id:"t23",title:"Reporting semaine précédente à toutes les équipes",days:[1],time:"13:00",rappel:true}
+].map(t=>({freq:"jours",times:{},rappel:false,reunion:false,pendant:false,tour:false,actif:true,...t}));
+
+const JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
+const JC=["L","M","M","J","V","S","D"],JS=["lun","mar","mer","jeu","ven","sam","dim"];
+const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
+const ST={f:"Fait",n:"Non fait",r:"Reporté"};
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad=n=>String(n).padStart(2,"0");
+const keyOf=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const parseKey=k=>{const[y,m,d]=k.split("-").map(Number);return new Date(y,m-1,d)};
+const wdOf=d=>(d.getDay()+6)%7+1;
+const mins=t=>{const[h,m]=(t||"00:00").split(":").map(Number);return h*60+m};
+const hhmm=d=>pad(d.getHours())+":"+pad(d.getMinutes());
+const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+const fmtShort=k=>{const d=parseKey(k);return JS[wdOf(d)-1]+" "+d.getDate()+"/"+pad(d.getMonth()+1)};
+
+let S={tasks:DEF,days:{},notes:[],actions:[]};
+let view="jour",cur=new Date(),nf="a",af="o";
+
+/* ---------- stockage sur le téléphone ---------- */
+const LS="vlg-journee";
+function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Mémoire du téléphone pleine : supprime d'anciennes notes.")}}
+function load(){try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v&&Array.isArray(v.tasks))S={tasks:v.tasks,days:v.days||{},notes:v.notes||[],actions:v.actions||[]}}catch(e){}}
+const persist=()=>save(),drop=()=>save();
+const saveTasks=()=>save();
+
+// Photos : base IndexedDB (plus de place que localStorage)
+let idb=null;const purl={};
+function openDB(){return new Promise((res,rej)=>{const r=indexedDB.open("vlg-photos",1);r.onupgradeneeded=()=>r.result.createObjectStore("p");r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function pPut(id,blob){return openDB().then(db=>new Promise((res,rej)=>{const tx=db.transaction("p","readwrite");tx.objectStore("p").put(blob,id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)}))}
+function pGet(id){return openDB().then(db=>new Promise(res=>{const r=db.transaction("p").objectStore("p").get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)}))}
+function pDel(id){return openDB().then(db=>{db.transaction("p","readwrite").objectStore("p").delete(id)}).catch(()=>{})}
+async function loadPhotoUrls(){
+  const ids=S.notes.flatMap(n=>(n.photos||[]).map(p=>p.pid).filter(Boolean)).filter(id=>!purl[id]);
+  for(const id of ids){const b=await pGet(id);if(b)purl[id]=URL.createObjectURL(b)}
+  if(ids.length&&view==="notes")renderNotes();
+}
+
+/* ---------- planning ---------- */
+function planned(t,d){
+  if(t.actif===false)return false;
+  if(t.freq==="mois")return d.getDate()===Number(t.dom);
+  if(t.freq==="date")return t.date===keyOf(d);
+  return (t.days||[]).includes(wdOf(d));
+}
+const timeOf=(t,d)=>(t.times&&t.times[wdOf(d)])||t.time||"";
+const plannedIds=d=>S.tasks.filter(t=>planned(t,d)).map(t=>t.id);
+const taskById=id=>S.tasks.find(t=>t.id===id);
+function dayData(k){return S.days[k]||{st:{},at:{}}}
+function items(d){
+  const ts=S.tasks.filter(t=>planned(t,d));
+  const meet=ts.find(t=>t.reunion);
+  const main=ts.filter(t=>!(t.pendant&&meet)).sort((a,b)=>mins(timeOf(a,d))-mins(timeOf(b,d)));
+  return main.map(t=>({t,sub:t===meet?ts.filter(x=>x.pendant):[]}));
+}
+function stat(d){
+  const k=keyOf(d),dd=S.days[k],plan=(dd&&dd.plan)||plannedIds(d),st=(dd&&dd.st)||{};
+  let f=0,n=0,r=0;plan.forEach(id=>{const v=st[id];if(v==="f")f++;else if(v==="n")n++;else if(v==="r")r++});
+  return{p:plan.length,f,n,r,plan,st};
+}
+function setStatus(k,id,v){
+  const old=dayData(k),day={st:{...old.st},at:{...(old.at||{})},plan:old.plan||plannedIds(parseKey(k))};
+  if(v){day.st[id]=v;day.at[id]=hhmm(new Date())}else{delete day.st[id];delete day.at[id]}
+  S.days[k]=day;save();render();
+  if(v==="f")try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}
+}
+
+/* ---------- rendu ---------- */
+const CHECK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7"/></svg>';
+const BELL='<svg class="bell" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-label="Rappel"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4"/></svg>';
+function rowHtml(t,d,k,st,at,sub,curId){
+  const v=st[t.id]||"",tm=timeOf(t,d),isToday=k===keyOf(new Date());
+  const late=!v&&((isToday&&mins(tm)<mins(hhmm(new Date()))-30)||parseKey(k)<parseKey(keyOf(new Date())));
+  const tag=v==="n"||v==="r"?`<span class="tag ${v}">${ST[v]}</span>`:"";
+  const info=v&&at[t.id]?`${ST[v]} à ${at[t.id]}`:(t.rappel?"Rappel 5 min avant":"");
+  return `<li class="row ${v} ${late?"late":""} ${t.id===curId?"cur":""}">${sub?"":`<span class="hr">${esc(tm)}</span>`}<button class="chk" data-act="tog" data-id="${t.id}" aria-label="Marquer fait : ${esc(t.title)}">${CHECK}</button><div class="tx"><b>${esc(t.title)}${tag}</b><small>${esc(info)}</small></div><button class="more" data-act="menu" data-id="${t.id}" aria-label="Autres statuts">⋯</button></li>`;
+}
+function currentId(d){
+  if(keyOf(d)!==keyOf(new Date()))return null;
+  const now=mins(hhmm(new Date())),st=dayData(keyOf(d)).st;
+  const open=items(d).filter(x=>!st[x.t.id]);
+  const c=open.filter(x=>mins(timeOf(x.t,d))<=now).pop()||open[0];
+  return c?c.t.id:null;
+}
+function renderDay(){
+  const d=cur,k=keyOf(d),{st,at={}}=dayData(k),its=items(d),s=stat(d),tk=keyOf(new Date());
+  $("#dtitle").textContent=(k===tk?"Aujourd'hui":JOURS[wdOf(d)-1])+" "+d.getDate()+" "+MOIS[d.getMonth()];
+  $("#dsub").textContent=k===tk?JOURS[wdOf(d)-1]:(parseKey(k)<parseKey(tk)?"Jour passé":"À venir");
+  $("#pnum").textContent=s.f+" / "+s.p;
+  $("#pbar").style.width=(s.p?s.f/s.p*100:0)+"%";
+  const cid=currentId(d),ct=cid&&taskById(cid);
+  $("#nowline").textContent=ct?(mins(timeOf(ct,d))<=mins(hhmm(new Date()))?"En cours : ":"Prochaine : ")+timeOf(ct,d)+" · "+ct.title:(k===tk&&s.p?"Tout est coché pour aujourd'hui.":"");
+  $("#todayBtn").hidden=k===tk;
+  if(!its.length){$("#dayList").innerHTML='<li class="empty">Aucune tâche prévue ce jour-là.</li>';return}
+  $("#dayList").innerHTML=its.map(({t,sub})=>sub.length?`<li class="meet"><ul class="list">${rowHtml(t,d,k,st,at,false,cid)}</ul><ul class="sub">${sub.map(x=>rowHtml(x,d,k,st,at,true,cid)).join("")}</ul></li>`:rowHtml(t,d,k,st,at,false,cid)).join("");
+}
+function photoSrc(p){return p.pid?(purl[p.pid]||""):(typeof p.data==="string"&&p.data.startsWith("data:image/")?p.data:"")}
+function renderNotes(){
+  const list=S.notes.filter(n=>nf==="a"?n.etat==="a":n.etat!=="a").sort((a,b)=>b.ts-a.ts);
+  document.querySelectorAll("#nseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===nf));
+  $("#noteList").innerHTML=list.length?list.map(n=>{const dt=new Date(n.ts);return `<div class="card note"><div class="meta"><span>${esc(n.ctx||"Hors tour")}</span><span>${fmtShort(keyOf(dt))} · ${hhmm(dt)}</span></div><p>${esc(n.text||"(sans texte)")}</p>${(n.photos||[]).length?`<div class="ph">${n.photos.map(p=>photoSrc(p)?`<img src="${esc(photoSrc(p))}" alt="Photo de la note" data-act="zoom">`:"").join("")}</div>`:""}<div class="acts">${n.etat==="a"?`<button class="btn" data-act="ntrait" data-id="${esc(n.id)}">Traitée</button><button class="btn pri" data-act="nact" data-id="${esc(n.id)}">Transformer en action</button>`:`<span class="muted">${n.etat==="x"?"Transformée en action":"Traitée"}</span><button class="btn" data-act="nback" data-id="${esc(n.id)}">Remettre à traiter</button>`}<button class="btn dng" data-act="ndel" data-id="${esc(n.id)}">Supprimer</button></div></div>`}).join(""):`<div class="empty">${nf==="a"?"Aucune note à traiter. Touche le micro jaune pendant ton tour terrain.":"Aucune note traitée."}</div>`;
+}
+const tkey=()=>keyOf(new Date());
+const isLate=a=>a.statut!=="fait"&&a.ech&&a.ech<tkey();
+function renderActions(){
+  document.querySelectorAll("#aseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===af));
+  const list=S.actions.filter(a=>af==="o"?a.statut!=="fait":a.statut==="fait").sort((a,b)=>(a.ech||"9999").localeCompare(b.ech||"9999"));
+  const lab={afaire:"À faire",encours:"En cours",fait:"Terminé"};
+  $("#actList").innerHTML=list.length?list.map(a=>`<div class="card act ${isLate(a)?"late":""} ${a.statut==="fait"?"done":""}"><div style="display:flex;gap:10px;align-items:flex-start"><div style="flex:1"><b>${esc(a.titre)}</b><div class="meta">${a.resp?esc(a.resp)+" · ":""}${a.ech?"Échéance "+fmtShort(a.ech):"Sans échéance"}${isLate(a)?" · en retard":""}</div></div><button class="chip ${esc(a.statut)}" data-act="acyc" data-id="${esc(a.id)}">${lab[a.statut]||"À faire"}</button></div><div class="acts" style="margin-top:8px"><button class="btn" data-act="aedit" data-id="${esc(a.id)}">Modifier</button></div></div>`).join(""):`<div class="empty">${af==="o"?"Aucune action en cours.":"Aucune action terminée."}</div>`;
+}
+const startKey=()=>Object.keys(S.days).sort()[0]||keyOf(new Date());
+function renderBilan(){
+  const sk=startKey();
+  const today=new Date(),ts=stat(today),mon=addDays(today,1-wdOf(today));
+  let wf=0,wp=0,rows="";
+  for(let i=0;i<7;i++){const d=addDays(mon,i),s=stat(d),past=d<=today&&keyOf(d)>=sk;if(past){wf+=s.f;wp+=s.p}
+    const pc=s.p?Math.round(s.f/s.p*100):0;
+    rows+=`<div class="wk ${keyOf(d)===tkey()?"today":""}"><span>${JS[i]}</span><div class="tr"><i style="width:${s.p&&past?pc:0}%"></i></div><span class="num">${s.p?(past?s.f+"/"+s.p:"– /"+s.p):"—"}</span></div>`}
+  $("#week").innerHTML=rows;
+  const m0=new Date(today.getFullYear(),today.getMonth(),1);let mf=0,mp=0;const per={};
+  for(let d=new Date(m0);d<=today;d=addDays(d,1)){if(keyOf(d)<sk)continue;const s=stat(d);mf+=s.f;mp+=s.p;s.plan.forEach(id=>{per[id]=per[id]||{p:0,f:0};per[id].p++;if(s.st[id]==="f")per[id].f++})}
+  const openN=S.notes.filter(n=>n.etat==="a").length,lateA=S.actions.filter(isLate).length;
+  const pct=(a,b)=>b?Math.round(a/b*100)+"%":"—";
+  $("#kpis").innerHTML=[["Aujourd'hui",ts.f+" / "+ts.p,false],["Semaine",pct(wf,wp),wp&&wf/wp<.8],["Mois",pct(mf,mp),mp&&mf/mp<.8],["Notes à traiter",openN,openN>0],["Actions en retard",lateA,lateA>0]].map(([l,v,b])=>`<div class="kpi"><small>${l}</small><b class="${b?"bad":""}">${v}</b></div>`).join("");
+  const miss=[];for(let i=1;i<=7;i++){const d=addDays(today,-i);if(keyOf(d)<sk)continue;const s=stat(d);s.plan.forEach(id=>{if(s.st[id]!=="f"){const t=taskById(id);if(t)miss.push({k:keyOf(d),t,v:s.st[id]})}})}
+  $("#miss").innerHTML=miss.length?miss.map(x=>`<div class="card miss"><div><b>${esc(x.t.title)}</b><div class="muted" style="font-size:13px">${fmtShort(x.k)} · ${x.v?ST[x.v]:"Non renseigné"}</div></div><button class="btn" data-act="mfait" data-k="${x.k}" data-id="${x.t.id}">Fait</button></div>`).join(""):'<div class="empty" style="padding:20px">Rien à rattraper.</div>';
+  $("#mtitle").textContent="Mois de "+MOIS[today.getMonth()]+", tâche par tâche";
+  const tr=S.tasks.filter(t=>per[t.id]).map(t=>({t,...per[t.id],r:per[t.id].f/per[t.id].p})).sort((a,b)=>a.r-b.r);
+  $("#mtab").innerHTML="<thead><tr><th>Tâche</th><th>Prévues</th><th>Faites</th><th>Taux</th></tr></thead><tbody>"+(tr.length?tr.map(x=>`<tr><td>${esc(x.t.title)}</td><td class="n">${x.p}</td><td class="n">${x.f}</td><td class="n ${x.r<.8?"bad":""}">${Math.round(x.r*100)}%</td></tr>`).join(""):'<tr><td colspan="4" class="muted">Pas encore de données ce mois-ci.</td></tr>')+"</tbody>";
+}
+function daysLabel(t){
+  if(t.freq==="mois")return "Le "+t.dom+" de chaque mois";
+  if(t.freq==="date")return t.date?"Le "+fmtShort(t.date):"Date à choisir";
+  const ds=(t.days||[]).slice().sort().join("");
+  const base=ds==="12345"?"Lun–Ven":ds==="123456"?"Lun–Sam":ds==="1234567"?"Tous les jours":(t.days||[]).slice().sort().map(i=>JS[i-1]).join(", ")||"Aucun jour";
+  const ov=Object.entries(t.times||{}).filter(([w,v])=>v&&v!==t.time&&(t.days||[]).includes(Number(w))).map(([w,v])=>JS[w-1]+" "+v);
+  return base+(ov.length?" · "+ov.join(", "):"");
+}
+function renderTasks(){
+  const ts=S.tasks.slice().sort((a,b)=>mins(a.time)-mins(b.time));
+  $("#taskList").innerHTML=ts.map(t=>`<button class="trow ${t.actif===false?"off":""}" data-act="tedit" data-id="${esc(t.id)}"><span class="hr">${esc(t.pendant?"réunion":t.time)}</span><span><b>${esc(t.title)}</b><small>${esc(daysLabel(t))}${t.reunion?" · réunion":""}${t.pendant?" · pendant la réunion":""}${t.tour?" · tour terrain":""}${t.actif===false?" · suspendue":""}</small></span>${t.rappel?BELL:"<span></span>"}</button>`).join("");
+  const ls=localStorage.getItem("vlg-lastexport");
+  $("#lastSave").textContent=ls?"Dernière sauvegarde : "+new Date(Number(ls)).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"}):"Aucune sauvegarde faite pour l'instant.";
+  const np=("Notification" in window)?Notification.permission:"denied";
+  $("#notifBtn").textContent=np==="granted"?"Notifications activées":np==="denied"?"Notifications bloquées dans les réglages":"Activer les notifications";
+  $("#notifBtn").disabled=np!=="default";
+}
+function badges(){
+  const n=S.notes.filter(x=>x.etat==="a").length,a=S.actions.filter(isLate).length;
+  $("#bNotes").hidden=!n;$("#bNotes").textContent=n;$("#bActs").hidden=!a;$("#bActs").textContent=a;
+}
+function render(){
+  document.querySelectorAll("[data-view]").forEach(m=>m.hidden=m.id!=="v-"+view);
+  document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.tab===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  $("#dprog").hidden=view!=="jour";$("#nowline").hidden=view!=="jour";
+  if(view==="jour")renderDay();else if(view==="notes")renderNotes();else if(view==="actions")renderActions();else if(view==="bilan")renderBilan();else renderTasks();
+  if(view!=="jour"){const T={notes:"Notes terrain",actions:"Actions",bilan:"Bilan",taches:"Mes tâches"};$("#dtitle").textContent=T[view];}
+  $("#prev").style.visibility=$("#next").style.visibility=view==="jour"?"visible":"hidden";$("#dsub").hidden=view!=="jour";
+  badges();
+}
+
+/* ---------- feuille (panneau) ---------- */
+let onClose=null;
+function openSheet(html){$("#panel").innerHTML=html;$("#sheet").hidden=false;const f=$("#panel").querySelector("input:not([type=file]),textarea");if(f)setTimeout(()=>f.focus(),50)}
+function closeSheet(){$("#sheet").hidden=true;$("#panel").innerHTML="";if(onClose){const c=onClose;onClose=null;c()}}
+$("#sheet").addEventListener("click",e=>{if(e.target.id==="sheet")closeSheet()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!$("#sheet").hidden)closeSheet()});
+let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,3200)}
+
+/* ---------- dictée (reconnaissance vocale du téléphone) ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+let rec=null,dictOn=false;
+function setMic(on){dictOn=on;const m=$("#micBtn");if(m){m.classList.toggle("on",on);$("#micLab").textContent=on?"J'écoute… toucher pour arrêter":"Parler"}}
+function startDict(){
+  if(!SR)return;
+  if(!navigator.onLine){toast("Pas de réseau : utilise le micro du clavier.");return}
+  rec=new SR();rec.lang="fr-FR";rec.continuous=true;rec.interimResults=true;
+  rec.onresult=e=>{let live="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const ta=$("#ntext");if(ta)ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+r[0].transcript.trim()}else live+=r[0].transcript}const l=$("#live");if(l)l.textContent=live};
+  rec.onerror=e=>{if(e.error==="not-allowed")toast("Micro refusé : autorise-le dans les réglages de Chrome.");else if(e.error!=="no-speech"&&e.error!=="aborted")toast("Dictée indisponible : utilise le micro du clavier.")};
+  rec.onend=()=>{setMic(false);const l=$("#live");if(l)l.textContent=""};
+  try{rec.start();setMic(true)}catch(e){setMic(false)}
+}
+function stopDict(){try{rec&&rec.stop()}catch(e){}}
+
+/* ---------- notes terrain ---------- */
+let pend=[];
+function tourCtx(){
+  const d=new Date(),now=mins(hhmm(d));
+  const tours=S.tasks.filter(t=>t.tour&&planned(t,d));
+  const near=tours.filter(t=>now>=mins(timeOf(t,d))-15&&now<=mins(timeOf(t,d))+75).pop();
+  return {opts:[...tours.map(t=>t.title),"Hors tour"],sel:near?near.title:"Hors tour"};
+}
+function openNote(){
+  pend=[];const c=tourCtx();
+  openSheet(`<h3>Note terrain</h3>${SR?`<button class="mic" id="micBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLab">Parler</span></button><div class="live" id="live"></div>`:`<p class="muted" style="margin:0 0 8px">Pour dicter, touche le micro de ton clavier dans la zone de texte.</p>`}
+  <label class="fld"><span>Ce que tu as vu</span><textarea id="ntext" placeholder="Ex. : palette en travers allée 3, transpalette 12 frein HS…"></textarea></label>
+  <label class="fld"><span>Rattachée à</span><select id="nctx">${c.opts.map(o=>`<option ${o===c.sel?"selected":""}>${esc(o)}</option>`).join("")}</select></label>
+  <label class="btn" style="display:inline-flex;align-items:center;gap:8px"><input type="file" id="nphoto" accept="image/*" capture="environment" multiple hidden>+ Photo</label>
+  <div class="ph" id="nprev"></div>
+  <div class="foot"><button class="btn" id="ncancel">Annuler</button><span class="grow"></span><button class="btn pri" id="nsave">Enregistrer la note</button></div>`);
+  onClose=()=>{if(dictOn)stopDict()};
+  if(SR){$("#micBtn").onclick=()=>{dictOn?stopDict():startDict()};setTimeout(()=>{$("#ntext")&&$("#ntext").blur()},60)}
+  $("#nphoto").onchange=e=>{for(const f of e.target.files){pend.push(f);const u=URL.createObjectURL(f);$("#nprev").insertAdjacentHTML("beforeend",`<img src="${u}" alt="Photo jointe">`)}e.target.value=""};
+  $("#ncancel").onclick=closeSheet;
+  $("#nsave").onclick=async()=>{
+    const b=$("#nsave");if(dictOn){stopDict();await new Promise(r=>setTimeout(r,400))}
+    const text=$("#ntext").value.trim();if(!text&&!pend.length){toast("Note vide.");return}
+    b.disabled=true;b.textContent="Enregistrement…";
+    const photos=[];
+    for(const f of pend){try{photos.push(await storePhoto(f))}catch(e){toast("Une photo n'a pas pu être enregistrée.")}}
+    const n={kind:"note",ts:Date.now(),ctx:$("#nctx").value,text,photos,etat:"a",id:uid("n-")};
+    S.notes.push(n);save();closeSheet();toast("Note enregistrée.");render();
+  };
+}
+async function shrink(file,max,q){
+  const u=URL.createObjectURL(file),img=new Image();
+  await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=u});
+  const s=Math.min(1,max/Math.max(img.width,img.height)),c=document.createElement("canvas");
+  c.width=Math.round(img.width*s);c.height=Math.round(img.height*s);c.getContext("2d").drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);
+  return new Promise(r=>c.toBlob(r,"image/jpeg",q));
+}
+async function storePhoto(f){
+  let b;try{b=await shrink(f,1600,.75)}catch(e){b=f}
+  const pid=uid("p-");await pPut(pid,b);purl[pid]=URL.createObjectURL(b);return{pid};
+}
+
+/* ---------- actions ---------- */
+function openAction(a,fromNote){
+  a=a||{titre:fromNote?fromNote.text:"",resp:"",ech:"",statut:"afaire"};
+  openSheet(`<h3>${a.id?"Modifier l'action":"Nouvelle action"}</h3>
+  <label class="fld"><span>Action</span><textarea id="atit" style="min-height:90px">${esc(a.titre)}</textarea></label>
+  <label class="fld"><span>Responsable</span><input id="aresp" value="${esc(a.resp)}" placeholder="Moi, chef d'équipe APM, maintenance…"></label>
+  <label class="fld"><span>Échéance</span><input type="date" id="aech" value="${esc(a.ech)}"></label>
+  <label class="fld"><span>Statut</span><select id="ast"><option value="afaire">À faire</option><option value="encours">En cours</option><option value="fait">Terminé</option></select></label>
+  <div class="foot">${a.id?`<button class="btn dng" id="adel">Supprimer</button>`:""}<span class="grow"></span><button class="btn" id="acan">Annuler</button><button class="btn pri" id="asav">Enregistrer</button></div>`);
+  $("#ast").value=a.statut||"afaire";
+  $("#acan").onclick=closeSheet;
+  if(a.id)$("#adel").onclick=e=>{if(e.target.dataset.sure){S.actions=S.actions.filter(x=>x.id!==a.id);save();closeSheet();render()}else{e.target.dataset.sure=1;e.target.textContent="Confirmer la suppression"}};
+  $("#asav").onclick=()=>{
+    const titre=$("#atit").value.trim();if(!titre){toast("Écris l'action.");return}
+    const id=a.id||uid("a-"),v={kind:"action",ts:a.ts||Date.now(),titre,resp:$("#aresp").value.trim(),ech:$("#aech").value,statut:$("#ast").value,note:a.note||(fromNote?fromNote.id:""),id};
+    S.actions=S.actions.filter(x=>x.id!==id).concat(v);
+    if(fromNote)updNote(fromNote.id,{etat:"x"});
+    save();closeSheet();render();
+  };
+}
+function updNote(id,patch){const n=S.notes.find(x=>x.id===id);if(!n)return;Object.assign(n,patch);save()}
+
+/* ---------- édition des tâches ---------- */
+function openTask(t){
+  const isNew=!t;t=JSON.parse(JSON.stringify(t||{id:uid("t"),title:"",freq:"jours",days:[1,2,3,4,5],time:"09:00",times:{},rappel:false,reunion:false,pendant:false,tour:false,actif:true}));
+  const draw=()=>{
+    $("#tdays").innerHTML=JC.map((c,i)=>`<button type="button" data-d="${i+1}" aria-pressed="${t.days.includes(i+1)}" aria-label="${JOURS[i]}">${c}</button>`).join("");
+    $("#tov").innerHTML=t.days.slice().sort().map(w=>`<div class="ov"><span>${JOURS[w-1]}</span><input type="time" data-w="${w}" value="${esc(t.times[w]||t.time)}"></div>`).join("");
+    $("#wJ").hidden=t.freq!=="jours";$("#wM").hidden=t.freq!=="mois";$("#wD").hidden=t.freq!=="date";
+    $("#tovw").hidden=!$("#tovc").checked||t.freq!=="jours";
+  };
+  openSheet(`<h3>${isNew?"Nouvelle tâche":"Modifier la tâche"}</h3>
+  <label class="fld"><span>Intitulé</span><input id="ttit" value="${esc(t.title)}"></label>
+  <label class="fld"><span>Fréquence</span><select id="tfreq"><option value="jours">Certains jours de la semaine</option><option value="mois">Une fois par mois</option><option value="date">Une seule fois (date précise)</option></select></label>
+  <div id="wJ"><span style="font-weight:600;font-size:14px">Jours</span><div class="days" id="tdays"></div></div>
+  <label class="fld" id="wM"><span>Jour du mois</span><input type="number" id="tdom" min="1" max="31" value="${esc(t.dom||1)}"></label>
+  <label class="fld" id="wD"><span>Date</span><input type="date" id="tdate" value="${esc(t.date||"")}"></label>
+  <label class="fld"><span>Heure</span><input type="time" id="ttime" value="${esc(t.time)}"></label>
+  <label class="ck"><input type="checkbox" id="tovc" ${Object.keys(t.times||{}).length?"checked":""}> Horaire différent selon le jour</label>
+  <div id="tovw"><div id="tov"></div></div>
+  <label class="ck"><input type="checkbox" id="trap" ${t.rappel?"checked":""}> Rappel 5 min avant</label>
+  <label class="ck"><input type="checkbox" id="treu" ${t.reunion?"checked":""}> C'est une réunion (daily, weekly…)</label>
+  <label class="ck"><input type="checkbox" id="tpen" ${t.pendant?"checked":""}> Se fait pendant la réunion du jour</label>
+  <label class="ck"><input type="checkbox" id="ttour" ${t.tour?"checked":""}> Tour terrain (les notes s'y rattachent)</label>
+  <label class="ck"><input type="checkbox" id="tact" ${t.actif!==false?"checked":""}> Tâche active</label>
+  <div class="foot">${isNew?"":`<button class="btn dng" id="tdel">Supprimer</button>`}<span class="grow"></span><button class="btn" id="tcan">Annuler</button><button class="btn pri" id="tsav">Enregistrer</button></div>`);
+  t.times=t.times||{};t.days=t.days||[];$("#tfreq").value=t.freq||"jours";draw();
+  $("#tdays").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=Number(b.dataset.d);t.days=t.days.includes(d)?t.days.filter(x=>x!==d):t.days.concat(d);draw()};
+  $("#tfreq").onchange=e=>{t.freq=e.target.value;draw()};
+  $("#tovc").onchange=draw;
+  $("#ttime").onchange=e=>{t.time=e.target.value;draw()};
+  $("#tov").onchange=e=>{const w=e.target.dataset.w;if(w)t.times[w]=e.target.value};
+  $("#tcan").onclick=closeSheet;
+  if(!isNew)$("#tdel").onclick=e=>{if(e.target.dataset.sure){S.tasks=S.tasks.filter(x=>x.id!==t.id);saveTasks();closeSheet();render()}else{e.target.dataset.sure=1;e.target.textContent="Confirmer la suppression"}};
+  $("#tsav").onclick=()=>{
+    t.title=$("#ttit").value.trim();if(!t.title){toast("Donne un intitulé.");return}
+    t.time=$("#ttime").value||"09:00";t.dom=Number($("#tdom").value)||1;t.date=$("#tdate").value;
+    if(t.freq==="jours"&&!t.days.length){toast("Choisis au moins un jour.");return}
+    if(t.freq==="date"&&!t.date){toast("Choisis la date.");return}
+    const ov={};if($("#tovc").checked)document.querySelectorAll("#tov input").forEach(i=>{if(i.value&&i.value!==t.time)ov[i.dataset.w]=i.value});t.times=ov;
+    t.rappel=$("#trap").checked;t.reunion=$("#treu").checked;t.pendant=$("#tpen").checked&&!t.reunion;t.tour=$("#ttour").checked;t.actif=$("#tact").checked;
+    S.tasks=S.tasks.some(x=>x.id===t.id)?S.tasks.map(x=>x.id===t.id?t:x):S.tasks.concat(t);saveTasks();closeSheet();render();
+  };
+}
+
+/* ---------- menu statut ---------- */
+function openMenu(id){
+  const t=taskById(id),k=keyOf(cur);
+  openSheet(`<h3>${esc(t.title)}</h3><div class="menu"><button data-v="f">Fait</button><button data-v="n">Non fait</button><button data-v="r">Reporté</button><button data-v="">Effacer le statut</button></div><div class="foot"><button class="btn" id="mcan">Fermer</button></div>`);
+  $("#panel .menu").onclick=e=>{const b=e.target.closest("button");if(!b)return;setStatus(k,id,b.dataset.v);closeSheet()};
+  $("#mcan").onclick=closeSheet;
+}
+
+/* ---------- sauvegarde / restauration ---------- */
+const blobToData=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(b)});
+$("#expBtn").onclick=async()=>{
+  const b=$("#expBtn");b.disabled=true;b.textContent="Préparation…";
+  try{
+    const out=JSON.parse(JSON.stringify(S));
+    for(const n of out.notes)for(const p of (n.photos||[]))if(p.pid){const bl=await pGet(p.pid);if(bl)p.data=await blobToData(bl)}
+    const file=new Blob([JSON.stringify({app:"vlg-journee",v:3,exportedAt:Date.now(),...out})],{type:"application/json"});
+    const name="ma-journee-vlg-"+keyOf(new Date())+".json";
+    const f=new File([file],name,{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[f]})){
+      try{await navigator.share({files:[f],title:"Sauvegarde Ma journée VLG"})}catch(e){if(e.name==="AbortError"){return}throw e}
+    }else{const a=document.createElement("a");a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+    localStorage.setItem("vlg-lastexport",String(Date.now()));toast("Sauvegarde créée.");
+  }catch(e){toast("La sauvegarde n'a pas pu être créée.")}
+  finally{b.disabled=false;b.textContent="Sauvegarder mes données";renderTasks()}
+};
+$("#impFile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  let v;try{v=JSON.parse(await f.text())}catch(x){toast("Fichier illisible.");return}
+  if(!v||!Array.isArray(v.tasks)){toast("Ce fichier n'est pas une sauvegarde de Ma journée.");return}
+  const nb=Object.keys(v.days||{}).length,nn=(v.notes||[]).length,na=(v.actions||[]).length;
+  openSheet(`<h3>Restaurer la sauvegarde ?</h3><p>Elle contient ${v.tasks.length} tâches, ${nb} jours suivis, ${nn} notes et ${na} actions.</p><p><b>Ce qui est actuellement dans l'appli sera remplacé.</b></p><div class="foot"><span class="grow"></span><button class="btn" id="icn">Annuler</button><button class="btn pri" id="iok">Remplacer mes données</button></div>`);
+  $("#icn").onclick=closeSheet;
+  $("#iok").onclick=async()=>{
+    $("#iok").disabled=true;
+    const notes=[];
+    for(const n of (v.notes||[])){const photos=[];for(const p of (n.photos||[])){
+      try{let bl=null;if(typeof p.data==="string"&&p.data.startsWith("data:image/"))bl=await (await fetch(p.data)).blob();else if(p.pid)bl=await pGet(p.pid);
+        if(bl){const pid=p.pid||uid("p-");await pPut(pid,bl);photos.push({pid})}}catch(x){}}
+      notes.push({...n,id:n.id||uid("n-"),photos})}
+    S={tasks:v.tasks,days:v.days||{},notes,actions:(v.actions||[]).map(a=>({...a,id:a.id||uid("a-")}))};
+    save();await loadPhotoUrls();closeSheet();toast("Données restaurées.");render();
+  };
+};
+
+/* ---------- clics ---------- */
+document.addEventListener("click",e=>{
+  const b=e.target.closest("[data-act]");if(!b)return;const id=b.dataset.id,a=b.dataset.act;
+  if(a==="tog"){const k=keyOf(cur);setStatus(k,id,dayData(k).st[id]==="f"?"":"f")}
+  else if(a==="menu")openMenu(id);
+  else if(a==="ntrait")updNote(id,{etat:"t"}),render();
+  else if(a==="nback")updNote(id,{etat:"a"}),render();
+  else if(a==="nact")openAction(null,S.notes.find(n=>n.id===id));
+  else if(a==="ndel"){if(b.dataset.sure){const n=S.notes.find(x=>x.id===id);(n&&n.photos||[]).forEach(p=>p.pid&&pDel(p.pid));S.notes=S.notes.filter(n=>n.id!==id);save();render()}else{b.dataset.sure=1;b.textContent="Confirmer"}}
+  else if(a==="zoom")openSheet(`<div class="big"><img src="${esc(b.getAttribute("src"))}" alt="Photo"></div><div class="foot"><button class="btn" id="zc">Fermer</button></div>`),$("#zc").onclick=closeSheet;
+  else if(a==="acyc"){const x=S.actions.find(q=>q.id===id);x.statut={afaire:"encours",encours:"fait",fait:"afaire"}[x.statut]||"encours";save();render()}
+  else if(a==="aedit")openAction(S.actions.find(q=>q.id===id));
+  else if(a==="mfait")setStatus(b.dataset.k,id,"f");
+  else if(a==="tedit")openTask(taskById(id));
+});
+$("#prev").onclick=()=>{cur=addDays(cur,-1);render()};
+$("#next").onclick=()=>{cur=addDays(cur,1);render()};
+$("#todayBtn").onclick=()=>{cur=new Date();render()};
+$("#fab").onclick=openNote;
+$("#addAct").onclick=()=>openAction();
+$("#addTask").onclick=()=>openTask();
+$("#nseg").onclick=e=>{const b=e.target.closest("button");if(b){nf=b.dataset.f;render()}};
+$("#aseg").onclick=e=>{const b=e.target.closest("button");if(b){af=b.dataset.f;render()}};
+function route(){
+  let h=location.hash.slice(1);
+  if(h==="note"){history.replaceState(null,"","#jour");h="jour";setTimeout(openNote,100)}
+  view=["jour","notes","actions","bilan","taches"].includes(h)?h:"jour";render();window.scrollTo(0,0);
+  if(view==="notes")loadPhotoUrls();
+}
+window.addEventListener("hashchange",route);
+
+/* ---------- lecture vocale (voix du téléphone) ---------- */
+const synth=window.speechSynthesis;
+if(synth)$("#readBtn").hidden=false;
+$("#readBtn").onclick=()=>{
+  if(!synth)return;if(synth.speaking){synth.cancel();$("#readBtn").textContent="Lis-moi ma journée";return}
+  const d=new Date(),st=dayData(keyOf(d)).st,now=mins(hhmm(d));
+  const left=[];items(d).forEach(({t,sub})=>{if(!st[t.id])left.push(t);sub.forEach(x=>{if(!st[x.id])left.push(x)})});
+  const txt=left.length?`Il te reste ${left.length} tâche${left.length>1?"s":""}. `+left.map(t=>{const m=timeOf(t,d);return (mins(m)<now?"En retard, ":"À "+Number(m.slice(0,2))+" heures "+(m.slice(3)==="00"?"":m.slice(3))+", ")+t.title.replace(/[→:]/g,",")}).join(". ")+".":"Tout est fait pour aujourd'hui. Bravo.";
+  const u=new SpeechSynthesisUtterance(txt);u.lang="fr-FR";
+  const fr=synth.getVoices().find(v=>v.lang&&v.lang.startsWith("fr"));if(fr)u.voice=fr;
+  u.onend=u.onerror=()=>{$("#readBtn").textContent="Lis-moi ma journée"};
+  synth.speak(u);$("#readBtn").textContent="Arrêter la lecture";
+};
+
+/* ---------- rappels ---------- */
+let actx=null,alertTask=null;const alerted=new Set();
+document.addEventListener("pointerdown",()=>{try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();actx.resume()}catch(e){}});
+function beep(){try{if(!actx)return;[0,.25,.5].forEach(s=>{const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.0001,actx.currentTime+s);g.gain.exponentialRampToValueAtTime(.3,actx.currentTime+s+.02);g.gain.exponentialRampToValueAtTime(.0001,actx.currentTime+s+.18);o.connect(g).connect(actx.destination);o.start(actx.currentTime+s);o.stop(actx.currentTime+s+.2)})}catch(e){}}
+async function sysNotify(title,body,tag){
+  try{if(!("Notification" in window)||Notification.permission!=="granted")return;
+    const reg=await navigator.serviceWorker.getRegistration();
+    if(reg)reg.showNotification(title,{body,tag,icon:"icons/icon-192.png",badge:"icons/icon-192.png",vibrate:[200,100,200],renotify:true});
+    else new Notification(title,{body,tag,icon:"icons/icon-192.png"});
+  }catch(e){}
+}
+function tick(){
+  const d=new Date(),k=keyOf(d),st=dayData(k).st,now=mins(hhmm(d));
+  S.tasks.forEach(t=>{if(!t.rappel||!planned(t,d)||st[t.id])return;const m=mins(timeOf(t,d)),key=k+t.id;
+    if(now>=m-5&&now<=m+20&&!alerted.has(key)){alerted.add(key);alertTask={k,id:t.id};
+      const when=(now<m?"Dans "+(m-now)+" min":"Maintenant")+" · "+timeOf(t,d);
+      $("#alertTxt").textContent=when+" — "+t.title;$("#alert").hidden=false;beep();
+      try{navigator.vibrate&&navigator.vibrate([200,100,200])}catch(e){}
+      if(document.hidden)sysNotify(t.title,when,key);}});
+  if(view==="jour"&&$("#sheet").hidden)renderDay();
+}
+$("#alertOk").onclick=()=>{$("#alert").hidden=true};
+$("#alertDone").onclick=()=>{if(alertTask)setStatus(alertTask.k,alertTask.id,"f");$("#alert").hidden=true};
+$("#notifBtn").onclick=async()=>{try{await Notification.requestPermission()}catch(e){}renderTasks()};
+setInterval(tick,20000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+
+/* ---------- installation et hors ligne ---------- */
+let installEvt=null;
+function syncLine(){
+  const standalone=matchMedia("(display-mode: standalone)").matches;
+  const s=$("#sync");
+  if(installEvt&&!standalone){s.innerHTML='Installe l’appli sur ton téléphone<button id="instBtn">Installer</button>';$("#instBtn").onclick=async()=>{installEvt.prompt();await installEvt.userChoice;installEvt=null;syncLine()};return}
+  s.textContent=navigator.onLine?"":"Hors ligne : tout continue de fonctionner.";
+}
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();installEvt=e;syncLine()});
+window.addEventListener("appinstalled",()=>{installEvt=null;syncLine();toast("Appli installée.")});
+window.addEventListener("online",syncLine);window.addEventListener("offline",syncLine);
+if("serviceWorker" in navigator&&location.protocol!=="file:")navigator.serviceWorker.register("sw.js").catch(()=>{});
+try{navigator.storage&&navigator.storage.persist&&navigator.storage.persist()}catch(e){}
+
+/* ---------- démarrage ---------- */
+load();route();syncLine();tick();loadPhotoUrls();
+}
+</script>
+</body>
+</html>
