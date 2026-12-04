@@ -60,7 +60,8 @@ h2{font:600 22px/1.15 "Barlow Condensed",sans-serif;margin:24px 0 10px}
 .row{display:grid;grid-template-columns:62px 48px 1fr 44px;align-items:center;gap:4px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 4px 6px 10px;margin:8px 0;transition:background .2s}
 .row .hr{font:600 21px/1 "Barlow Condensed",sans-serif;white-space:nowrap}
 .row .tx b{font-weight:600;display:block;overflow-wrap:anywhere}
-.row .tx small{font-size:13px;color:var(--mute)}
+.row .tx small{font-size:13px;color:var(--mute);display:block}
+.lk{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.lk a{display:inline-flex;align-items:center;min-height:32px;padding:0 10px;border-radius:8px;background:var(--bord);color:#fff;font-size:13px;font-weight:600;text-decoration:none}
 .chk{width:44px;height:44px;border-radius:10px;border:2px solid var(--line);background:transparent;display:grid;place-items:center}
 .chk svg{width:24px;height:24px;opacity:0}
 .more{width:44px;height:44px;border:0;background:transparent;font-size:22px;color:var(--mute);border-radius:10px}
@@ -113,13 +114,15 @@ td.bad{color:var(--ko);font-weight:700}
 .trow .hr{font:600 20px "Barlow Condensed",sans-serif}
 .trow small{display:block;color:var(--mute);font-size:13px}
 .trow.off{opacity:.5}
+.grp{font:600 18px/1.2 "Barlow Condensed",sans-serif;margin:20px 0 4px;color:var(--bord2)}.grp .muted{font-weight:500}
 .bell{width:18px;height:18px;color:var(--bord2)}
 .save p{margin:4px 0 10px;font-size:14px}
 
 .fab{position:fixed;right:max(16px,calc(50vw - 344px));bottom:calc(86px + env(safe-area-inset-bottom));width:64px;height:64px;border-radius:50%;border:0;background:var(--jaune);color:#1d1416;box-shadow:0 6px 18px rgba(0,0,0,.28);display:grid;place-items:center;z-index:20}
 .fab svg{width:30px;height:30px}
 .tabs{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;padding-bottom:env(safe-area-inset-bottom);z-index:25}
-.tabs a{flex:1;max-width:144px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-size:12.5px;font-weight:600;position:relative}
+.fiche ol{margin:8px 0 10px;padding-left:22px}.fiche li{margin:3px 0}
+.tabs a{flex:1;max-width:120px;min-height:64px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:var(--mute);text-decoration:none;font-size:11.5px;font-weight:600;position:relative;white-space:nowrap}
 .tabs a svg{width:24px;height:24px}
 .tabs a[aria-current=page]{color:var(--bord2)}
 .tabs a[aria-current=page]::before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;background:var(--bord2);border-radius:0 0 3px 3px}
@@ -199,6 +202,12 @@ td.bad{color:var(--ko);font-weight:700}
   <table id="mtab"></table>
 </main>
 
+<main class="wrap" id="v-fiches" data-view hidden>
+  <h2>Fiches réflexes</h2>
+  <p class="muted" style="margin:0 0 8px">Procédures à suivre quand un événement se produit. Elles ne comptent pas dans le bilan.</p>
+  <div id="ficheList"></div>
+</main>
+
 <main class="wrap" id="v-taches" data-view hidden>
   <h2>Mes tâches</h2>
   <p class="muted" style="margin:0 0 8px">Touche une tâche pour la modifier. Les modifications s'appliquent à partir d'aujourd'hui ; ce que tu as déjà coché reste enregistré.</p>
@@ -208,9 +217,10 @@ td.bad{color:var(--ko);font-weight:700}
   <div class="card save">
     <p>Tes données sont gardées <b>sur ce téléphone uniquement</b>. Fais une sauvegarde de temps en temps : elle te permet de tout récupérer si tu changes de téléphone ou réinstalles l'appli.</p>
     <p class="muted" id="lastSave"></p>
+    <p style="font-size:13px" class="muted">« Importer un fichier » accepte une sauvegarde complète, ou un fichier de tâches (ex. taches_VLG_v4.json) : dans ce cas seules les tâches et fiches sont mises à jour.</p>
     <div class="acts">
       <button class="btn pri" id="expBtn">Sauvegarder mes données</button>
-      <label class="btn" style="display:inline-flex;align-items:center"><input type="file" id="impFile" accept=".json,application/json" hidden>Restaurer une sauvegarde</label>
+      <label class="btn" style="display:inline-flex;align-items:center"><input type="file" id="impFile" accept=".json,application/json" hidden>Importer un fichier</label>
     </div>
   </div>
   <div class="card save">
@@ -230,6 +240,7 @@ td.bad{color:var(--ko);font-weight:700}
   <a href="#notes" data-tab="notes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h14v12l-5 5H5z"/><path d="M14 21v-5h5M8 9h8M8 13h5"/></svg>Notes<span class="badge" id="bNotes" hidden></span></a>
   <a href="#actions" data-tab="actions"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h3M4 12h3M4 18h3M10 6h10M10 12h10M10 18h10"/></svg>Actions<span class="badge" id="bActs" hidden></span></a>
   <a href="#bilan" data-tab="bilan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Bilan</a>
+  <a href="#fiches" data-tab="fiches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 16H3z"/><path d="M12 10v4M12 17v.5"/></svg>Réflexes</a>
   <a href="#taches" data-tab="taches"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/></svg>Tâches</a>
 </nav>
 
@@ -239,31 +250,69 @@ td.bad{color:var(--ko);font-weight:700}
 <script>
 {
 const DEF=[
- {id:"t01",title:"Tour terrain sécurité n°1",days:[1,2,3,4,5],time:"11:00",times:{1:"08:00"},tour:true},
- {id:"t02",title:"Point / passation avec le chef d'équipe matin",days:[1,2,3,4,5],time:"11:00",times:{1:"08:00"}},
- {id:"t03",title:"Préparer la réunion weekly",days:[1],time:"09:00",rappel:true},
- {id:"t04",title:"Réunion weekly (11:30 – 12:30)",days:[1],time:"11:30",reunion:true},
- {id:"t05",title:"Réunion daily (11:30 – 12:15)",days:[2,3,4,5],time:"11:30",reunion:true},
- {id:"t06",title:"Traitement des mails et demandes",days:[1,2,3,4,5],time:"11:30",pendant:true},
- {id:"t07",title:"Contrôle des tours de quai réalisés",days:[1,2,3,4,5],time:"11:30",pendant:true},
- {id:"t08",title:"Contrôle des réponses AVA",days:[1,2,3,4,5],time:"11:30",pendant:true},
- {id:"t09",title:"Contrôle des réponses NI",days:[1,2,3,4,5],time:"11:30",pendant:true},
- {id:"t10",title:"Contrôle de la maintenance méca",days:[1,2,3,4,5],time:"11:30",pendant:true},
- {id:"t11",title:"Contrôle de la ronde méca",days:[1,2,3,4,5],time:"11:30",pendant:true},
- {id:"t12",title:"Préparer le Point 5 APM et le transmettre au chef d'équipe",days:[1,2,3,4,5],time:"12:15",times:{1:"12:30"},rappel:true},
- {id:"t13",title:"Pointage présences / absences APM",days:[1,2,3,4,5],time:"13:15",rappel:true},
- {id:"t14",title:"Point employé d'exploitation : saisie des heures, prévisions, effectifs",days:[1,2,3,4,5],time:"14:00",rappel:true},
- {id:"t15",title:"Préparer les effectifs semaine suivante et les envoyer aux équipes",days:[1],time:"14:30",rappel:true},
- {id:"t16",title:"Relancer les équipes sans retour sur les effectifs",days:[2],time:"14:45",rappel:true},
- {id:"t17",title:"Échéance : effectifs semaine suivante finalisés",days:[3],time:"15:00",rappel:true},
- {id:"t18",title:"Tour terrain sécurité n°2",days:[1,2,3,4,5],time:"15:00",rappel:true,tour:true},
- {id:"t19",title:"Suivi des indicateurs de production",days:[1,2,3,4,5],time:"16:00"},
- {id:"t20",title:"Reporting de fin de journée",days:[1,2,3,4,5],time:"18:00",times:{1:"17:00"},rappel:true},
- {id:"t21",title:"Passation APM → nuit",days:[1,2,3,4,5],time:"18:15",times:{1:"17:15"}},
- {id:"t22",title:"Reporting de la veille",days:[1,2,3,4,5],time:"12:45",rappel:true},
- {id:"t23",title:"Reporting semaine précédente à toutes les équipes",days:[1],time:"13:00",rappel:true}
+{"id":"t01","title":"Tour d'agence sécurité n°1 : propreté, 10 règles d'or, EPI, affichage règlement intérieur","freq":"jours","time":"11:00","rappel":false,"reunion":false,"pendant":false,"tour":true,"actif":true,"days":[1,2,3,4,5],"times":{"1":"08:00"},"outil":"Fiche tour de quai"},
+{"id":"t02","title":"Point / passation avec le chef d'équipe matin (feed-back RQ FLM)","freq":"jours","time":"11:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{"1":"08:00"}},
+{"id":"t03","title":"Préparer la réunion weekly","freq":"jours","time":"09:00","rappel":true,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1],"times":{}},
+{"id":"t04","title":"Réunion weekly (11:30 – 12:30)","freq":"jours","time":"11:30","rappel":false,"reunion":true,"pendant":false,"tour":false,"actif":true,"days":[1],"times":{}},
+{"id":"t05","title":"Réunion daily (11:30 – 12:15)","freq":"jours","time":"11:30","rappel":false,"reunion":true,"pendant":false,"tour":false,"actif":true,"days":[2,3,4,5],"times":{}},
+{"id":"t06","title":"Traitement des mails et demandes","freq":"jours","time":"11:30","rappel":false,"reunion":false,"pendant":true,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{}},
+{"id":"t07","title":"Contrôle et feed-back des tours de quai réalisés","freq":"jours","time":"11:30","rappel":false,"reunion":false,"pendant":true,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{}},
+{"id":"t08","title":"Contrôle des réponses AVA (avaries AppQual)","freq":"jours","time":"11:30","rappel":false,"reunion":false,"pendant":true,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{},"outil":"AppQual"},
+{"id":"t09","title":"Contrôle des réponses NI","freq":"jours","time":"11:30","rappel":false,"reunion":false,"pendant":true,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{}},
+{"id":"t10","title":"Contrôle de la maintenance méca","freq":"jours","time":"11:30","rappel":false,"reunion":false,"pendant":true,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{}},
+{"id":"t11","title":"Contrôle de la ronde méca","freq":"jours","time":"11:30","rappel":false,"reunion":false,"pendant":true,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{}},
+{"id":"t24","title":"Contrôle du rapport journalier de l'alarme (ouverture / fermeture du site)","freq":"jours","time":"11:30","rappel":false,"reunion":false,"pendant":true,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{},"outil":"Télésurveilleur / console alarme"},
+{"id":"t12","title":"Préparer le Point 5 APM et le transmettre au chef d'équipe","freq":"jours","time":"12:15","rappel":true,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{"1":"12:30"}},
+{"id":"t22","title":"Reporting de la veille","freq":"jours","time":"12:45","rappel":true,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{}},
+{"id":"t23","title":"Reporting semaine précédente à toutes les équipes","freq":"jours","time":"13:00","rappel":true,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1],"times":{}},
+{"id":"t13","title":"Pointage présences / absences APM","freq":"jours","time":"13:15","rappel":true,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{}},
+{"id":"t25","title":"Pause repas","freq":"jours","time":"13:30","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{}},
+{"id":"t14","title":"Point employé d'exploitation : saisie des heures, prévisions, effectifs","freq":"jours","time":"14:00","rappel":true,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{}},
+{"id":"t26","title":"Analyse des performances expédition + réception et de la productivité","freq":"jours","time":"14:30","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{"1":"15:30"},"outil":"Power BI (objectifs 95 % expé / 98 % récep)"},
+{"id":"t15","title":"Préparer les effectifs semaine suivante et les envoyer aux équipes","freq":"jours","time":"14:30","rappel":true,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1],"times":{}},
+{"id":"t16","title":"Relancer les équipes sans retour sur les effectifs","freq":"jours","time":"14:45","rappel":true,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[2],"times":{}},
+{"id":"t18","title":"Tour terrain sécurité n°2 : propreté, 10 règles d'or, EPI","freq":"jours","time":"15:00","rappel":true,"reunion":false,"pendant":false,"tour":true,"actif":true,"days":[1,2,3,4,5],"times":{}},
+{"id":"t17","title":"Échéance : effectifs semaine suivante finalisés","freq":"jours","time":"15:00","rappel":true,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[3],"times":{}},
+{"id":"t27","title":"Suivi des encours et du plan de transport","freq":"jours","time":"15:45","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[2,3,4,5],"times":{}},
+{"id":"t28","title":"Caméra : recherches sur litiges et avaries","freq":"jours","time":"16:30","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{},"outil":"Logiciel de vidéosurveillance"},
+{"id":"t20","title":"Reporting de fin de journée","freq":"jours","time":"18:00","rappel":true,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{"1":"17:00"}},
+{"id":"t21","title":"Passation APM → nuit","freq":"jours","time":"18:15","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1,2,3,4,5],"times":{"1":"17:15"}},
+{"id":"t29","title":"Éditer les compteurs crédit / débit Kelio et planifier les actions","freq":"jours","time":"08:30","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1],"times":{},"outil":"Kelio"},
+{"id":"t30","title":"Suivi du process replace","freq":"jours","time":"10:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1],"times":{},"outil":"Tableau"},
+{"id":"t31","title":"Analyse des plans d'action en place","freq":"jours","time":"10:30","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[1],"times":{}},
+{"id":"t32","title":"Traitement et analyse hebdo des encours","freq":"jours","time":"16:00","rappel":true,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[2],"times":{}},
+{"id":"t33","title":"Feed-back RQ Prod Expé : absentéisme, profils CDI, activité méca (rebuts, non lus)","freq":"jours","time":"17:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[2],"times":{}},
+{"id":"t34","title":"Suivi des audits","freq":"jours","time":"17:30","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[2],"times":{}},
+{"id":"t35","title":"Suivi et analyse hebdo des avaries agence (hors AppQual)","freq":"jours","time":"16:00","rappel":true,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[3],"times":{}},
+{"id":"t36","title":"Feed-back RQ Prod Récep : absentéisme, profils CDI, activité méca (rebuts, non lus)","freq":"jours","time":"17:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[3],"times":{}},
+{"id":"t37","title":"Formation des RQ / REX","freq":"jours","time":"17:30","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[3],"times":{}},
+{"id":"t38","title":"Badges d'accès : création et suppression des utilisateurs","freq":"jours","time":"16:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[4],"times":{},"outil":"Titan / ATS"},
+{"id":"t39","title":"Suivi des formations : AFEST, 360Learning, formations sécurité S&ST","freq":"jours","time":"17:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[4],"times":{},"outil":"360Learning / Learn'in / KnowBe4"},
+{"id":"t40","title":"Pré-audit des process (grilles d'audit, objectif 90 %)","freq":"jours","time":"17:30","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[4],"times":{},"outil":"Grille d'audit"},
+{"id":"t41","title":"Validation des notes de frais","freq":"jours","time":"16:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[5],"times":{},"outil":"Expensya"},
+{"id":"t42","title":"Vérification des fournitures agence + inventaire des sacs","freq":"jours","time":"17:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[5],"times":{}},
+{"id":"t43","title":"Entretien du dépôt (portes de quai, ménage) et amélioration des conditions de travail","freq":"jours","time":"17:30","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[5],"times":{}},
+{"id":"t44","title":"Suivi Wizyvision / Fors","freq":"jours","time":"17:45","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"days":[5],"times":{}},
+{"id":"t45","title":"Planifier les congés des équipes (volumes / absences)","freq":"nieme","time":"11:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":1,"weekday":1,"months":null,"outil":"Kelio"},
+{"id":"t46","title":"Réunion chefs de quai : critères variables (KPI + plan d'action)","freq":"nieme","time":"16:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":1,"weekday":1,"months":null,"outil":"Trame de réunion KPI / GANTT"},
+{"id":"t47","title":"Suivi du plan de recrutement et de la titularisation (objectif 95 % REX/RQ)","freq":"nieme","time":"11:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":2,"weekday":1,"months":null,"outil":"SmartRecruiters"},
+{"id":"t48","title":"Analyse du rapport bonus / malus transporteurs (1er passage)","freq":"nieme","time":"16:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":2,"weekday":1,"months":null,"outil":"Power BI bonus malus"},
+{"id":"t49","title":"Contrôle des inscriptions aux formations","freq":"nieme","time":"11:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":3,"weekday":1,"months":null,"outil":"Learn'in"},
+{"id":"t50","title":"Objectifs AT (taux ATAA) et suivi des plans d'action santé et sécurité","freq":"nieme","time":"16:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":3,"weekday":1,"months":null,"outil":"Power BI / mail mensuel du service"},
+{"id":"t51","title":"Validation des factures fournisseurs","freq":"nieme","time":"11:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":4,"weekday":1,"months":null,"outil":"Yooz"},
+{"id":"t52","title":"Analyse du rapport bonus / malus transporteurs (2e passage)","freq":"nieme","time":"16:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":4,"weekday":1,"months":null,"outil":"Power BI bonus malus"},
+{"id":"t53","title":"Consignes incendie : tests, sorties de secours, extincteurs, BAES","freq":"nieme","time":"16:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":1,"weekday":2,"months":[1,4,7,10],"outil":"Registre de sécurité"},
+{"id":"t54","title":"Contrôles réglementaires : échéances, RDV prestataires, registre de sécurité","freq":"nieme","time":"16:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":1,"weekday":3,"months":[1,4,7,10],"outil":"Suivi des contrôles Teams"},
+{"id":"t55","title":"Intervenants extérieurs : contrats et plans de prévention","freq":"nieme","time":"16:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":1,"weekday":4,"months":[1,4,7,10],"outil":"Concord"},
+{"id":"t56","title":"Exercice d'évacuation (préparation, réalisation, PDCA)","freq":"nieme","time":"15:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":1,"weekday":2,"months":[3,9],"outil":"Registre de sécurité / PDCA"},
+{"id":"t57","title":"Mise à jour de la fiche contact alarme","freq":"nieme","time":"16:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":1,"weekday":5,"months":[1,7],"outil":"Fichier Excel → service sûreté"},
+{"id":"t58","title":"Plan canicule : veille alertes, moyens, consignes","freq":"nieme","time":"11:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":1,"weekday":1,"months":[6]},
+{"id":"t59","title":"Plan grand froid : veille alertes, moyens, consignes","freq":"nieme","time":"11:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":1,"weekday":1,"months":[11]},
+{"id":"t60","title":"Organiser la formation prévention incendie / équipiers d'évacuation","freq":"nieme","time":"16:00","rappel":false,"reunion":false,"pendant":false,"tour":false,"actif":true,"nth":2,"weekday":2,"months":[1]}
 ].map(t=>({freq:"jours",times:{},rappel:false,reunion:false,pendant:false,tour:false,actif:true,...t}));
 
+const FICHES=[{"id":"e01","title":"Accident du travail : déclaration","etapes":["Questionner la victime et les témoins","Remplir le formulaire Forms","Envoyer au service RH dans le délai imparti (objectif 100 % dans les temps)"],"lien":""},{"id":"e02","title":"Accident du travail : arbre des causes","etapes":["Analyser le déroulement de l'accident","Tracer l'arbre des causes sur A3","Définir l'action corrective et l'ajouter aux actions"],"lien":""},{"id":"e03","title":"Déclaration de sinistre","etapes":["Constat amiable","Formulaire de déclaration + photos","Envoi à la DAF (procédure PRO100)"],"lien":""},{"id":"e04","title":"Voyage collaborateur","etapes":["Réserver / modifier / annuler sur Egencia","Vérifier la conformité avec la politique de frais"],"lien":""},{"id":"e05","title":"Panne électrique","etapes":["Localiser le TGBT et l'armoire concernée","Identifier le disjoncteur","Résoudre ou appeler un intervenant (habilitation électrique requise)"],"lien":""}];
+const TV=4;
 const JOURS=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
 const JC=["L","M","M","J","V","S","D"],JS=["lun","mar","mer","jeu","ven","sam","dim"];
 const MOIS=["janvier","février","mars","avril","mai","juin","juillet","août","septembre","octobre","novembre","décembre"];
@@ -280,13 +329,16 @@ const addDays=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const fmtShort=k=>{const d=parseKey(k);return JS[wdOf(d)-1]+" "+d.getDate()+"/"+pad(d.getMonth()+1)};
 
-let S={tasks:DEF,days:{},notes:[],actions:[]};
+let S={tasks:DEF,days:{},notes:[],actions:[],fiches:FICHES,v:TV};
 let view="jour",cur=new Date(),nf="a",af="o";
 
 /* ---------- stockage sur le téléphone ---------- */
 const LS="vlg-journee";
 function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){toast("Mémoire du téléphone pleine : supprime d'anciennes notes.")}}
-function load(){try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v&&Array.isArray(v.tasks))S={tasks:v.tasks,days:v.days||{},notes:v.notes||[],actions:v.actions||[]}}catch(e){}}
+function load(){try{const v=JSON.parse(localStorage.getItem(LS)||"null");if(v&&Array.isArray(v.tasks)){
+  S={tasks:v.tasks,days:v.days||{},notes:v.notes||[],actions:v.actions||[],fiches:Array.isArray(v.fiches)?v.fiches:FICHES,v:v.v||3};
+  if(S.v<TV){S.tasks=DEF.slice();S.fiches=FICHES;S.v=TV;save();setTimeout(()=>toast("Liste des tâches mise à jour (version 4). Ton historique est conservé."),600)}
+}}catch(e){}}
 const persist=()=>save(),drop=()=>save();
 const saveTasks=()=>save();
 
@@ -307,6 +359,12 @@ function planned(t,d){
   if(t.actif===false)return false;
   if(t.freq==="mois")return d.getDate()===Number(t.dom);
   if(t.freq==="date")return t.date===keyOf(d);
+  if(t.freq==="nieme"){
+    if(wdOf(d)!==Number(t.weekday))return false;
+    if(Array.isArray(t.months)&&t.months.length&&!t.months.includes(d.getMonth()+1))return false;
+    const n=Number(t.nth);if(n===-1)return addDays(d,7).getMonth()!==d.getMonth();
+    return Math.ceil(d.getDate()/7)===n;
+  }
   return (t.days||[]).includes(wdOf(d));
 }
 const timeOf=(t,d)=>(t.times&&t.times[wdOf(d)])||t.time||"";
@@ -338,9 +396,11 @@ function rowHtml(t,d,k,st,at,sub,curId){
   const v=st[t.id]||"",tm=timeOf(t,d),isToday=k===keyOf(new Date());
   const late=!v&&((isToday&&mins(tm)<mins(hhmm(new Date()))-30)||parseKey(k)<parseKey(keyOf(new Date())));
   const tag=v==="n"||v==="r"?`<span class="tag ${v}">${ST[v]}</span>`:"";
-  const info=v&&at[t.id]?`${ST[v]} à ${at[t.id]}`:(t.rappel?"Rappel 5 min avant":"");
-  return `<li class="row ${v} ${late?"late":""} ${t.id===curId?"cur":""}">${sub?"":`<span class="hr">${esc(tm)}</span>`}<button class="chk" data-act="tog" data-id="${t.id}" aria-label="Marquer fait : ${esc(t.title)}">${CHECK}</button><div class="tx"><b>${esc(t.title)}${tag}</b><small>${esc(info)}</small></div><button class="more" data-act="menu" data-id="${t.id}" aria-label="Autres statuts">⋯</button></li>`;
+  const info=[v&&at[t.id]?`${ST[v]} à ${at[t.id]}`:(t.rappel?"Rappel 5 min avant":""),t.outil||""].filter(Boolean).join(" · ");
+  return `<li class="row ${v} ${late?"late":""} ${t.id===curId?"cur":""}">${sub?"":`<span class="hr">${esc(tm)}</span>`}<button class="chk" data-act="tog" data-id="${t.id}" aria-label="Marquer fait : ${esc(t.title)}">${CHECK}</button><div class="tx"><b>${esc(t.title)}${tag}</b><small>${esc(info)}</small>${linksHtml(t)}</div><button class="more" data-act="menu" data-id="${t.id}" aria-label="Autres statuts">⋯</button></li>`;
 }
+const urlsOf=t=>{const u=[];if(t.lien&&/^https?:\/\//.test(t.lien))u.push(t.lien);(String(t.note||"").match(/https?:\/\/\S+/g)||[]).forEach(x=>{if(!u.includes(x))u.push(x)});return u};
+function linksHtml(t){const u=urlsOf(t);if(!u.length)return "";return `<span class="lk">${u.map((x,i)=>`<a href="${esc(x)}" target="_blank" rel="noopener">Ouvrir${u.length>1?" "+(i+1):""} ↗</a>`).join("")}</span>`}
 function currentId(d){
   if(keyOf(d)!==keyOf(new Date()))return null;
   const now=mins(hhmm(new Date())),st=dayData(keyOf(d)).st;
@@ -394,7 +454,11 @@ function renderBilan(){
   const tr=S.tasks.filter(t=>per[t.id]).map(t=>({t,...per[t.id],r:per[t.id].f/per[t.id].p})).sort((a,b)=>a.r-b.r);
   $("#mtab").innerHTML="<thead><tr><th>Tâche</th><th>Prévues</th><th>Faites</th><th>Taux</th></tr></thead><tbody>"+(tr.length?tr.map(x=>`<tr><td>${esc(x.t.title)}</td><td class="n">${x.p}</td><td class="n">${x.f}</td><td class="n ${x.r<.8?"bad":""}">${Math.round(x.r*100)}%</td></tr>`).join(""):'<tr><td colspan="4" class="muted">Pas encore de données ce mois-ci.</td></tr>')+"</tbody>";
 }
+const MC=["janv","févr","mars","avr","mai","juin","juil","août","sept","oct","nov","déc"];
+const NTH={1:"1er",2:"2e",3:"3e",4:"4e","-1":"Dernier"};
+function monthsLabel(m){if(!Array.isArray(m)||!m.length||m.length===12)return "chaque mois";const k=m.slice().sort((a,b)=>a-b).join(",");if(k==="1,4,7,10")return "chaque trimestre (janv, avr, juil, oct)";return m.slice().sort((a,b)=>a-b).map(x=>MC[x-1]).join(", ")}
 function daysLabel(t){
+  if(t.freq==="nieme")return NTH[t.nth]+" "+JOURS[(t.weekday||1)-1].toLowerCase()+" · "+monthsLabel(t.months);
   if(t.freq==="mois")return "Le "+t.dom+" de chaque mois";
   if(t.freq==="date")return t.date?"Le "+fmtShort(t.date):"Date à choisir";
   const ds=(t.days||[]).slice().sort().join("");
@@ -403,13 +467,20 @@ function daysLabel(t){
   return base+(ov.length?" · "+ov.join(", "):"");
 }
 function renderTasks(){
-  const ts=S.tasks.slice().sort((a,b)=>mins(a.time)-mins(b.time));
-  $("#taskList").innerHTML=ts.map(t=>`<button class="trow ${t.actif===false?"off":""}" data-act="tedit" data-id="${esc(t.id)}"><span class="hr">${esc(t.pendant?"réunion":t.time)}</span><span><b>${esc(t.title)}</b><small>${esc(daysLabel(t))}${t.reunion?" · réunion":""}${t.pendant?" · pendant la réunion":""}${t.tour?" · tour terrain":""}${t.actif===false?" · suspendue":""}</small></span>${t.rappel?BELL:"<span></span>"}</button>`).join("");
+  const grp=t=>{if(t.freq==="nieme"){const m=t.months;return !Array.isArray(m)||!m.length||m.length===12?3:4}if(t.freq==="mois")return 3;if(t.freq==="date")return 5;const ds=(t.days||[]).length;return ds>=4?0:(t.days||[]).length===1&&t.days[0]===1&&mins(t.time)<mins("11:00")?1:2};
+  const GT=["Chaque jour","Lundi matin","Une fois par semaine","Mensuel","Trimestriel, semestriel, annuel","Ponctuel"];
+  const ts=S.tasks.slice().sort((a,b)=>grp(a)-grp(b)||(a.freq==="nieme"&&b.freq==="nieme"?(a.nth-b.nth)||((a.months||[0])[0]-(b.months||[0])[0])||(a.weekday-b.weekday):0)||((a.days||[0])[0]-(b.days||[0])[0])*(grp(a)===2?1:0)||mins(a.time)-mins(b.time));
+  let lastG=-1;
+  $("#taskList").innerHTML=ts.map(t=>{const g=grp(t),h=g!==lastG?`<h3 class="grp">${GT[g]} <span class="muted">(${ts.filter(x=>grp(x)===g).length})</span></h3>`:"";lastG=g;return h+`<button class="trow ${t.actif===false?"off":""}" data-act="tedit" data-id="${esc(t.id)}"><span class="hr">${esc(t.pendant?"réunion":t.time)}</span><span><b>${esc(t.title)}</b><small>${esc(daysLabel(t))}${t.reunion?" · réunion":""}${t.pendant?" · pendant la réunion":""}${t.tour?" · tour terrain":""}${t.actif===false?" · suspendue":""}${t.outil?" · "+t.outil:""}</small></span>${t.rappel?BELL:"<span></span>"}</button>`}).join("");
   const ls=localStorage.getItem("vlg-lastexport");
   $("#lastSave").textContent=ls?"Dernière sauvegarde : "+new Date(Number(ls)).toLocaleString("fr-FR",{dateStyle:"long",timeStyle:"short"}):"Aucune sauvegarde faite pour l'instant.";
   const np=("Notification" in window)?Notification.permission:"denied";
   $("#notifBtn").textContent=np==="granted"?"Notifications activées":np==="denied"?"Notifications bloquées dans les réglages":"Activer les notifications";
   $("#notifBtn").disabled=np!=="default";
+}
+function renderFiches(){
+  const fs=S.fiches||[];
+  $("#ficheList").innerHTML=fs.length?fs.map(f=>`<div class="card fiche"><b style="font-size:17px">${esc(f.title)}</b><ol>${(f.etapes||[]).map(e=>`<li>${esc(e)}</li>`).join("")}</ol><div class="acts">${f.lien&&/^https?:\/\//.test(f.lien)?`<a class="btn pri" style="display:inline-flex;align-items:center;text-decoration:none" href="${esc(f.lien)}" target="_blank" rel="noopener">Ouvrir le lien ↗</a>`:""}<button class="btn" data-act="fact" data-id="${esc(f.id)}">Créer une action</button></div></div>`).join(""):'<div class="empty">Aucune fiche réflexe.</div>';
 }
 function badges(){
   const n=S.notes.filter(x=>x.etat==="a").length,a=S.actions.filter(isLate).length;
@@ -419,8 +490,8 @@ function render(){
   document.querySelectorAll("[data-view]").forEach(m=>m.hidden=m.id!=="v-"+view);
   document.querySelectorAll(".tabs a").forEach(a=>{if(a.dataset.tab===view)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   $("#dprog").hidden=view!=="jour";$("#nowline").hidden=view!=="jour";
-  if(view==="jour")renderDay();else if(view==="notes")renderNotes();else if(view==="actions")renderActions();else if(view==="bilan")renderBilan();else renderTasks();
-  if(view!=="jour"){const T={notes:"Notes terrain",actions:"Actions",bilan:"Bilan",taches:"Mes tâches"};$("#dtitle").textContent=T[view];}
+  if(view==="jour")renderDay();else if(view==="notes")renderNotes();else if(view==="actions")renderActions();else if(view==="bilan")renderBilan();else if(view==="fiches")renderFiches();else renderTasks();
+  if(view!=="jour"){const T={notes:"Notes terrain",actions:"Actions",bilan:"Bilan",fiches:"Fiches réflexes",taches:"Mes tâches"};$("#dtitle").textContent=T[view];}
   $("#prev").style.visibility=$("#next").style.visibility=view==="jour"?"visible":"hidden";$("#dsub").hidden=view!=="jour";
   badges();
 }
@@ -552,25 +623,33 @@ function openTask(t){
   const draw=()=>{
     $("#tdays").innerHTML=JC.map((c,i)=>`<button type="button" data-d="${i+1}" aria-pressed="${t.days.includes(i+1)}" aria-label="${JOURS[i]}">${c}</button>`).join("");
     $("#tov").innerHTML=t.days.slice().sort().map(w=>`<div class="ov"><span>${JOURS[w-1]}</span><input type="time" data-w="${w}" value="${esc(t.times[w]||t.time)}"></div>`).join("");
+    $("#tmonths").innerHTML=MC.map((m,i)=>`<button type="button" style="width:auto;padding:0 10px;border-radius:22px" data-m="${i+1}" aria-pressed="${(t.months||[]).includes(i+1)}">${m}</button>`).join("");
+    $("#wN").hidden=t.freq!=="nieme";
     $("#wJ").hidden=t.freq!=="jours";$("#wM").hidden=t.freq!=="mois";$("#wD").hidden=t.freq!=="date";
     $("#tovw").hidden=!$("#tovc").checked||t.freq!=="jours";
   };
   openSheet(`<h3>${isNew?"Nouvelle tâche":"Modifier la tâche"}</h3>
   <label class="fld"><span>Intitulé</span><input id="ttit" value="${esc(t.title)}"></label>
-  <label class="fld"><span>Fréquence</span><select id="tfreq"><option value="jours">Certains jours de la semaine</option><option value="mois">Une fois par mois</option><option value="date">Une seule fois (date précise)</option></select></label>
+  <label class="fld"><span>Fréquence</span><select id="tfreq"><option value="jours">Certains jours de la semaine</option><option value="nieme">Un jour précis du mois (ex. 1er lundi)</option><option value="mois">Une date fixe chaque mois (ex. le 15)</option><option value="date">Une seule fois (date précise)</option></select></label>
   <div id="wJ"><span style="font-weight:600;font-size:14px">Jours</span><div class="days" id="tdays"></div></div>
+  <div id="wN"><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><label class="fld"><span>Lequel</span><select id="tnth"><option value="1">1er</option><option value="2">2e</option><option value="3">3e</option><option value="4">4e</option><option value="-1">Dernier</option></select></label><label class="fld"><span>Jour</span><select id="twd">${JOURS.map((j,i)=>`<option value="${i+1}">${j}</option>`).join("")}</select></label></div>
+  <span style="font-weight:600;font-size:14px">Mois (aucun coché = tous les mois)</span><div class="days" id="tmonths"></div></div>
   <label class="fld" id="wM"><span>Jour du mois</span><input type="number" id="tdom" min="1" max="31" value="${esc(t.dom||1)}"></label>
   <label class="fld" id="wD"><span>Date</span><input type="date" id="tdate" value="${esc(t.date||"")}"></label>
   <label class="fld"><span>Heure</span><input type="time" id="ttime" value="${esc(t.time)}"></label>
   <label class="ck"><input type="checkbox" id="tovc" ${Object.keys(t.times||{}).length?"checked":""}> Horaire différent selon le jour</label>
   <div id="tovw"><div id="tov"></div></div>
+  <label class="fld"><span>Outil</span><input id="toutil" value="${esc(t.outil||"")}" placeholder="Ex. : Kelio, Power BI…"></label>
+  <label class="fld"><span>Lien (adresse web)</span><input id="tlien" type="url" value="${esc(t.lien||"")}" placeholder="https://…"></label>
+  <label class="fld"><span>Remarque</span><input id="tnote" value="${esc(t.note||"")}"></label>
   <label class="ck"><input type="checkbox" id="trap" ${t.rappel?"checked":""}> Rappel 5 min avant</label>
   <label class="ck"><input type="checkbox" id="treu" ${t.reunion?"checked":""}> C'est une réunion (daily, weekly…)</label>
   <label class="ck"><input type="checkbox" id="tpen" ${t.pendant?"checked":""}> Se fait pendant la réunion du jour</label>
   <label class="ck"><input type="checkbox" id="ttour" ${t.tour?"checked":""}> Tour terrain (les notes s'y rattachent)</label>
   <label class="ck"><input type="checkbox" id="tact" ${t.actif!==false?"checked":""}> Tâche active</label>
   <div class="foot">${isNew?"":`<button class="btn dng" id="tdel">Supprimer</button>`}<span class="grow"></span><button class="btn" id="tcan">Annuler</button><button class="btn pri" id="tsav">Enregistrer</button></div>`);
-  t.times=t.times||{};t.days=t.days||[];$("#tfreq").value=t.freq||"jours";draw();
+  t.times=t.times||{};t.days=t.days||[];t.months=Array.isArray(t.months)?t.months:[];$("#tfreq").value=t.freq||"jours";$("#tnth").value=String(t.nth||1);$("#twd").value=String(t.weekday||1);draw();
+  $("#tmonths").onclick=e=>{const b=e.target.closest("button");if(!b)return;const m=Number(b.dataset.m);t.months=t.months.includes(m)?t.months.filter(x=>x!==m):t.months.concat(m);draw()};
   $("#tdays").onclick=e=>{const b=e.target.closest("button");if(!b)return;const d=Number(b.dataset.d);t.days=t.days.includes(d)?t.days.filter(x=>x!==d):t.days.concat(d);draw()};
   $("#tfreq").onchange=e=>{t.freq=e.target.value;draw()};
   $("#tovc").onchange=draw;
@@ -581,6 +660,9 @@ function openTask(t){
   $("#tsav").onclick=()=>{
     t.title=$("#ttit").value.trim();if(!t.title){toast("Donne un intitulé.");return}
     t.time=$("#ttime").value||"09:00";t.dom=Number($("#tdom").value)||1;t.date=$("#tdate").value;
+    t.nth=Number($("#tnth").value);t.weekday=Number($("#twd").value);t.months=t.months.length?t.months.slice().sort((a,b)=>a-b):null;
+    t.outil=$("#toutil").value.trim();t.lien=$("#tlien").value.trim();t.note=$("#tnote").value.trim();
+    if(t.lien&&!/^https?:\/\//.test(t.lien)){toast("Le lien doit commencer par https://");t.months=t.months||[];return}
     if(t.freq==="jours"&&!t.days.length){toast("Choisis au moins un jour.");return}
     if(t.freq==="date"&&!t.date){toast("Choisis la date.");return}
     const ov={};if($("#tovc").checked)document.querySelectorAll("#tov input").forEach(i=>{if(i.value&&i.value!==t.time)ov[i.dataset.w]=i.value});t.times=ov;
@@ -602,7 +684,7 @@ const blobToData=b=>new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(fr
 $("#expBtn").onclick=async()=>{
   const b=$("#expBtn");b.disabled=true;b.textContent="Préparation…";
   try{
-    const out=JSON.parse(JSON.stringify(S));
+    const out=JSON.parse(JSON.stringify(S));out.fiches_reflexes=out.fiches;
     for(const n of out.notes)for(const p of (n.photos||[]))if(p.pid){const bl=await pGet(p.pid);if(bl)p.data=await blobToData(bl)}
     const file=new Blob([JSON.stringify({app:"vlg-journee",v:3,exportedAt:Date.now(),...out})],{type:"application/json"});
     const name="ma-journee-vlg-"+keyOf(new Date())+".json";
@@ -618,6 +700,13 @@ $("#impFile").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   let v;try{v=JSON.parse(await f.text())}catch(x){toast("Fichier illisible.");return}
   if(!v||!Array.isArray(v.tasks)){toast("Ce fichier n'est pas une sauvegarde de Ma journée.");return}
+  if(!v.days&&!v.notes&&!v.actions){
+    const fiches=Array.isArray(v.fiches_reflexes)?v.fiches_reflexes:null,nl=v.tasks.filter(t=>t.lien).length;
+    openSheet(`<h3>Mettre à jour mes tâches ?</h3><p>Ce fichier contient <b>${v.tasks.length} tâches</b>${nl?` (dont ${nl} avec un lien)`:""}${fiches?` et <b>${fiches.length} fiches réflexes</b>`:""}.</p><p>Ta liste de tâches${fiches?" et tes fiches":""} seront remplacées. <b>Tes coches, notes et actions sont conservées.</b></p><div class="foot"><span class="grow"></span><button class="btn" id="icn">Annuler</button><button class="btn pri" id="iok">Mettre à jour</button></div>`);
+    $("#icn").onclick=closeSheet;
+    $("#iok").onclick=()=>{S.tasks=v.tasks.map(({_maj,...t})=>({freq:"jours",times:{},rappel:false,reunion:false,pendant:false,tour:false,actif:true,...t}));if(fiches)S.fiches=fiches;S.v=Math.max(TV,Number(v.version)||0);save();closeSheet();toast(v.tasks.length+" tâches mises à jour.");render()};
+    return;
+  }
   const nb=Object.keys(v.days||{}).length,nn=(v.notes||[]).length,na=(v.actions||[]).length;
   openSheet(`<h3>Restaurer la sauvegarde ?</h3><p>Elle contient ${v.tasks.length} tâches, ${nb} jours suivis, ${nn} notes et ${na} actions.</p><p><b>Ce qui est actuellement dans l'appli sera remplacé.</b></p><div class="foot"><span class="grow"></span><button class="btn" id="icn">Annuler</button><button class="btn pri" id="iok">Remplacer mes données</button></div>`);
   $("#icn").onclick=closeSheet;
@@ -628,7 +717,8 @@ $("#impFile").onchange=async e=>{
       try{let bl=null;if(typeof p.data==="string"&&/^data:(image|audio)\//.test(p.data))bl=await (await fetch(p.data)).blob();else if(p.pid)bl=await pGet(p.pid);
         if(bl){const pid=p.pid||uid("p-");await pPut(pid,bl);photos.push(p.kind==="audio"?{pid,kind:"audio"}:{pid})}}catch(x){}}
       notes.push({...n,id:n.id||uid("n-"),photos})}
-    S={tasks:v.tasks,days:v.days||{},notes,actions:(v.actions||[]).map(a=>({...a,id:a.id||uid("a-")}))};
+    S={tasks:v.tasks,days:v.days||{},notes,actions:(v.actions||[]).map(a=>({...a,id:a.id||uid("a-")})),fiches:Array.isArray(v.fiches)?v.fiches:(Array.isArray(v.fiches_reflexes)?v.fiches_reflexes:FICHES),v:Math.max(TV,Number(v.v)||0)};
+    if((Number(v.v)||3)<TV){S.tasks=DEF.slice()}
     save();await loadPhotoUrls();closeSheet();toast("Données restaurées.");render();
   };
 };
@@ -647,6 +737,7 @@ document.addEventListener("click",e=>{
   else if(a==="aedit")openAction(S.actions.find(q=>q.id===id));
   else if(a==="mfait")setStatus(b.dataset.k,id,"f");
   else if(a==="tedit")openTask(taskById(id));
+  else if(a==="fact"){const f=(S.fiches||[]).find(x=>x.id===id);if(f)openAction({titre:f.title+" — ",resp:"",ech:"",statut:"afaire"})}
 });
 $("#prev").onclick=()=>{cur=addDays(cur,-1);render()};
 $("#next").onclick=()=>{cur=addDays(cur,1);render()};
@@ -659,7 +750,7 @@ $("#aseg").onclick=e=>{const b=e.target.closest("button");if(b){af=b.dataset.f;r
 function route(){
   let h=location.hash.slice(1);
   if(h==="note"){history.replaceState(null,"","#jour");h="jour";setTimeout(openNote,100)}
-  view=["jour","notes","actions","bilan","taches"].includes(h)?h:"jour";render();window.scrollTo(0,0);
+  view=["jour","notes","actions","bilan","fiches","taches"].includes(h)?h:"jour";render();window.scrollTo(0,0);
   if(view==="notes")loadPhotoUrls();
 }
 window.addEventListener("hashchange",route);
