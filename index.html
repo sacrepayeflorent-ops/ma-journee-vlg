@@ -144,6 +144,7 @@ td.bad{color:var(--ko);font-weight:700}
 .mic{width:100%;min-height:64px;border-radius:14px;border:0;background:var(--bord);color:#fff;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:10px}
 .mic.on{background:var(--ko);animation:pulse 1.2s infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 8px rgba(196,40,40,.25)}}
+.memo{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}.memo .btn.rec{background:var(--ko);border-color:var(--ko);color:#fff;animation:pulse 1.2s infinite}.memo audio,.note audio{height:40px;max-width:100%}.aud{display:flex;flex-direction:column;gap:6px;margin:6px 0}
 .live{color:var(--mute);font-style:italic;min-height:20px;margin:6px 0}
 .menu button{display:block;width:100%;text-align:left;min-height:52px;padding:0 14px;border:0;border-bottom:1px solid var(--line);background:transparent;font-size:17px;font-weight:600}
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom));background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;z-index:50;font-size:15px;max-width:90vw}
@@ -215,6 +216,11 @@ td.bad{color:var(--ko);font-weight:700}
   <div class="card save">
     <p>Notifications : le téléphone affiche les rappels même si tu es sur une autre appli, tant que « Ma journée » n'est pas fermée.</p>
     <div class="acts"><button class="btn" id="notifBtn">Activer les notifications</button></div>
+  </div>
+  <div class="card save">
+    <p>Micro : vérifie qu'il est autorisé et que la dictée fonctionne.</p>
+    <div class="acts"><button class="btn" id="micTest">Tester le micro</button></div>
+    <div id="micDiag" style="font-size:14px;margin-top:8px"></div>
   </div>
 </main>
 
@@ -354,11 +360,11 @@ function renderDay(){
   if(!its.length){$("#dayList").innerHTML='<li class="empty">Aucune tâche prévue ce jour-là.</li>';return}
   $("#dayList").innerHTML=its.map(({t,sub})=>sub.length?`<li class="meet"><ul class="list">${rowHtml(t,d,k,st,at,false,cid)}</ul><ul class="sub">${sub.map(x=>rowHtml(x,d,k,st,at,true,cid)).join("")}</ul></li>`:rowHtml(t,d,k,st,at,false,cid)).join("");
 }
-function photoSrc(p){return p.pid?(purl[p.pid]||""):(typeof p.data==="string"&&p.data.startsWith("data:image/")?p.data:"")}
+function photoSrc(p){return p.pid?(purl[p.pid]||""):(typeof p.data==="string"&&/^data:(image|audio)\//.test(p.data)?p.data:"")}
 function renderNotes(){
   const list=S.notes.filter(n=>nf==="a"?n.etat==="a":n.etat!=="a").sort((a,b)=>b.ts-a.ts);
   document.querySelectorAll("#nseg button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.f===nf));
-  $("#noteList").innerHTML=list.length?list.map(n=>{const dt=new Date(n.ts);return `<div class="card note"><div class="meta"><span>${esc(n.ctx||"Hors tour")}</span><span>${fmtShort(keyOf(dt))} · ${hhmm(dt)}</span></div><p>${esc(n.text||"(sans texte)")}</p>${(n.photos||[]).length?`<div class="ph">${n.photos.map(p=>photoSrc(p)?`<img src="${esc(photoSrc(p))}" alt="Photo de la note" data-act="zoom">`:"").join("")}</div>`:""}<div class="acts">${n.etat==="a"?`<button class="btn" data-act="ntrait" data-id="${esc(n.id)}">Traitée</button><button class="btn pri" data-act="nact" data-id="${esc(n.id)}">Transformer en action</button>`:`<span class="muted">${n.etat==="x"?"Transformée en action":"Traitée"}</span><button class="btn" data-act="nback" data-id="${esc(n.id)}">Remettre à traiter</button>`}<button class="btn dng" data-act="ndel" data-id="${esc(n.id)}">Supprimer</button></div></div>`}).join(""):`<div class="empty">${nf==="a"?"Aucune note à traiter. Touche le micro jaune pendant ton tour terrain.":"Aucune note traitée."}</div>`;
+  $("#noteList").innerHTML=list.length?list.map(n=>{const dt=new Date(n.ts);return `<div class="card note"><div class="meta"><span>${esc(n.ctx||"Hors tour")}</span><span>${fmtShort(keyOf(dt))} · ${hhmm(dt)}</span></div><p>${esc(n.text||"(sans texte)")}</p>${(n.photos||[]).some(p=>p.kind==="audio")?`<div class="aud">${n.photos.filter(p=>p.kind==="audio"&&photoSrc(p)).map(p=>`<audio controls preload="metadata" src="${esc(photoSrc(p))}"></audio>`).join("")}</div>`:""}${(n.photos||[]).some(p=>p.kind!=="audio")?`<div class="ph">${n.photos.filter(p=>p.kind!=="audio").map(p=>photoSrc(p)?`<img src="${esc(photoSrc(p))}" alt="Photo de la note" data-act="zoom">`:"").join("")}</div>`:""}<div class="acts">${n.etat==="a"?`<button class="btn" data-act="ntrait" data-id="${esc(n.id)}">Traitée</button><button class="btn pri" data-act="nact" data-id="${esc(n.id)}">Transformer en action</button>`:`<span class="muted">${n.etat==="x"?"Transformée en action":"Traitée"}</span><button class="btn" data-act="nback" data-id="${esc(n.id)}">Remettre à traiter</button>`}<button class="btn dng" data-act="ndel" data-id="${esc(n.id)}">Supprimer</button></div></div>`}).join(""):`<div class="empty">${nf==="a"?"Aucune note à traiter. Touche le micro jaune pendant ton tour terrain.":"Aucune note traitée."}</div>`;
 }
 const tkey=()=>keyOf(new Date());
 const isLate=a=>a.statut!=="fait"&&a.ech&&a.ech<tkey();
@@ -431,24 +437,34 @@ let tt;function toast(m){const t=$("#toast");t.textContent=m;t.hidden=false;clea
 const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
 let rec=null,dictOn=false;
 function setMic(on){dictOn=on;const m=$("#micBtn");if(m){m.classList.toggle("on",on);$("#micLab").textContent=on?"J'écoute… toucher pour arrêter":"Parler"}}
-function startDict(){
+async function ensureMic(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){micHelp("nosupport");return false}
+  try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());return true}
+  catch(e){micHelp(e&&e.name==="NotFoundError"?"nodevice":"blocked");return false}
+}
+async function startDict(){
   if(!SR)return;
-  if(!navigator.onLine){toast("Pas de réseau : utilise le micro du clavier.");return}
+  if(!navigator.onLine){micInfo("Pas de réseau : la dictée ne marche pas hors ligne. Utilise le <b>mémo vocal</b> ci-dessous, ou le micro du clavier.");return}
+  $("#micLab").textContent="Autorisation du micro…";
+  if(!await ensureMic()){setMic(false);return}
   rec=new SR();rec.lang="fr-FR";rec.continuous=true;rec.interimResults=true;
   rec.onresult=e=>{let live="";for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal){const ta=$("#ntext");if(ta)ta.value=(ta.value.trim()?ta.value.trim()+" ":"")+r[0].transcript.trim()}else live+=r[0].transcript}const l=$("#live");if(l)l.textContent=live};
-  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed")micHelp();else if(e.error!=="no-speech"&&e.error!=="aborted")toast("Dictée indisponible : utilise le micro du clavier.")};
+  rec.onerror=e=>{if(e.error==="not-allowed")micHelp("blocked");else if(e.error==="service-not-allowed"||e.error==="language-not-supported")micInfo("La dictée de Chrome n'est pas disponible sur ce téléphone. Utilise le <b>mémo vocal</b> ci-dessous ou le micro du clavier. Vérifie aussi que l'appli <b>Google</b> est installée et à jour.");else if(e.error==="network")micInfo("Réseau trop faible pour la dictée. Utilise le <b>mémo vocal</b> ci-dessous.");else if(e.error==="no-speech")micInfo("Je n'ai rien entendu. Touche « Parler » et parle près du téléphone.");else if(e.error!=="aborted")micInfo("Dictée indisponible ("+esc(e.error)+"). Utilise le <b>mémo vocal</b> ci-dessous.")};
   rec.onend=()=>{setMic(false);const l=$("#live");if(l&&!l.querySelector(".card"))l.textContent=""};
   try{rec.start();setMic(true)}catch(e){setMic(false)}
 }
-function micHelp(){
-  const l=$("#live");if(!l)return;
+function micInfo(html){const l=$("#live");if(!l){toast(html.replace(/<[^>]+>/g,""));return}l.style.fontStyle="normal";l.style.color="var(--ink)";l.innerHTML=`<div class="card" style="border-color:var(--rep);margin:8px 0;font-size:14px">${html}</div>`}
+function micHelp(why){
+  if(why==="nodevice"){micInfo("Aucun micro trouvé sur cet appareil.");return}
+  if(why==="nosupport"){micInfo("Ce navigateur ne donne pas accès au micro. Ouvre l'appli depuis <b>Chrome</b>.");return}
+  const l=$("#live");if(!l){toast("Micro bloqué : va dans Tâches → Tester le micro.");return}
   l.style.fontStyle="normal";l.style.color="var(--ink)";
-  l.innerHTML=`<div class="card" style="border-color:var(--ko);margin:8px 0"><b>Le micro est bloqué pour cette appli.</b><ol style="margin:6px 0 0;padding-left:20px;font-size:14px"><li>Ferme l'appli, ouvre <b>Chrome</b> et va sur sacrepayeflorent-ops.github.io/ma-journee-vlg</li><li>Touche l'icône à gauche de l'adresse, puis <b>Autorisations</b> → <b>Micro</b> → <b>Autoriser</b></li><li>Si ça ne suffit pas : Paramètres Android → Applis → <b>Chrome</b> → Autorisations → <b>Micro</b> → « Autoriser lorsque l'appli est en cours d'utilisation »</li></ol><p style="margin:6px 0 0;font-size:14px">En attendant, touche la zone de texte et utilise le <b>micro du clavier</b>.</p></div>`;
+  l.innerHTML=`<div class="card" style="border-color:var(--ko);margin:8px 0"><b>Le micro est bloqué pour cette appli.</b><ol style="margin:6px 0 0;padding-left:20px;font-size:14px"><li>Appui long sur l'icône <b>Ma journée</b> de ton écran d'accueil → <b>ⓘ Infos sur l'appli</b> → <b>Autorisations</b> → <b>Micro</b> → <b>Autoriser</b></li><li>Ou : ouvre <b>Chrome</b>, va sur sacrepayeflorent-ops.github.io/ma-journee-vlg, touche l'icône à gauche de l'adresse → <b>Autorisations</b> → <b>Micro</b> → <b>Autoriser</b></li><li>Si ça ne suffit pas : Paramètres Android → Applis → <b>Chrome</b> → Autorisations → <b>Micro</b> → « Autoriser lorsque l'appli est en cours d'utilisation »</li></ol><p style="margin:6px 0 0;font-size:14px">Puis ferme et rouvre l'appli. En attendant, utilise le <b>micro du clavier</b>.</p></div>`;
 }
 function stopDict(){try{rec&&rec.stop()}catch(e){}}
 
 /* ---------- notes terrain ---------- */
-let pend=[];
+let pend=[],pendA=[],mrec=null,mtimer=null;
 function tourCtx(){
   const d=new Date(),now=mins(hhmm(d));
   const tours=S.tasks.filter(t=>t.tour&&planned(t,d));
@@ -456,27 +472,46 @@ function tourCtx(){
   return {opts:[...tours.map(t=>t.title),"Hors tour"],sel:near?near.title:"Hors tour"};
 }
 function openNote(){
-  pend=[];const c=tourCtx();
+  pend=[];pendA=[];const c=tourCtx();
   openSheet(`<h3>Note terrain</h3>${SR?`<button class="mic" id="micBtn"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg><span id="micLab">Parler</span></button><div class="live" id="live"></div>`:`<p class="muted" style="margin:0 0 8px">Pour dicter, touche le micro de ton clavier dans la zone de texte.</p>`}
   <label class="fld"><span>Ce que tu as vu</span><textarea id="ntext" placeholder="Ex. : palette en travers allée 3, transpalette 12 frein HS…"></textarea></label>
   <label class="fld"><span>Rattachée à</span><select id="nctx">${c.opts.map(o=>`<option ${o===c.sel?"selected":""}>${esc(o)}</option>`).join("")}</select></label>
   <label class="btn" style="display:inline-flex;align-items:center;gap:8px"><input type="file" id="nphoto" accept="image/*" capture="environment" multiple hidden>+ Photo</label>
   <div class="ph" id="nprev"></div>
+  <div class="memo"><button class="btn" id="memoBtn" type="button">● Mémo vocal</button><span class="muted" id="memoLab" style="font-size:13px">Enregistre ta voix, marche sans réseau</span></div>
+  <div class="aud" id="aprev"></div>
   <div class="foot"><button class="btn" id="ncancel">Annuler</button><span class="grow"></span><button class="btn pri" id="nsave">Enregistrer la note</button></div>`);
-  onClose=()=>{if(dictOn)stopDict()};
+  onClose=()=>{if(dictOn)stopDict();stopMemo()};
+  $("#memoBtn").onclick=()=>{mrec?stopMemo():startMemo()};
   if(SR){$("#micBtn").onclick=()=>{dictOn?stopDict():startDict()};setTimeout(()=>{$("#ntext")&&$("#ntext").blur()},60)}
   $("#nphoto").onchange=e=>{for(const f of e.target.files){pend.push(f);const u=URL.createObjectURL(f);$("#nprev").insertAdjacentHTML("beforeend",`<img src="${u}" alt="Photo jointe">`)}e.target.value=""};
   $("#ncancel").onclick=closeSheet;
   $("#nsave").onclick=async()=>{
     const b=$("#nsave");if(dictOn){stopDict();await new Promise(r=>setTimeout(r,400))}
-    const text=$("#ntext").value.trim();if(!text&&!pend.length){toast("Note vide.");return}
+    const text=$("#ntext").value.trim();if(mrec){stopMemo();await new Promise(r=>setTimeout(r,400))}
+    if(!text&&!pend.length&&!pendA.length){toast("Note vide.");return}
     b.disabled=true;b.textContent="Enregistrement…";
     const photos=[];
     for(const f of pend){try{photos.push(await storePhoto(f))}catch(e){toast("Une photo n'a pas pu être enregistrée.")}}
+    for(const a of pendA){try{const pid=uid("v-");await pPut(pid,a);purl[pid]=URL.createObjectURL(a);photos.push({pid,kind:"audio"})}catch(e){toast("Un mémo vocal n'a pas pu être enregistré.")}}
     const n={kind:"note",ts:Date.now(),ctx:$("#nctx").value,text,photos,etat:"a",id:uid("n-")};
     S.notes.push(n);save();closeSheet();toast("Note enregistrée.");render();
   };
 }
+async function startMemo(){
+  if(!window.MediaRecorder||!navigator.mediaDevices){toast("Mémo vocal non disponible sur ce téléphone.");return}
+  let st;try{st=await navigator.mediaDevices.getUserMedia({audio:true})}catch(e){micHelp(e&&e.name==="NotFoundError"?"nodevice":"blocked");return}
+  const type=["audio/webm;codecs=opus","audio/webm","audio/mp4","audio/ogg"].find(t=>MediaRecorder.isTypeSupported&&MediaRecorder.isTypeSupported(t))||"";
+  const chunks=[];mrec=new MediaRecorder(st,type?{mimeType:type,audioBitsPerSecond:32000}:undefined);
+  mrec.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
+  mrec.onstop=()=>{st.getTracks().forEach(t=>t.stop());clearInterval(mtimer);const b=$("#memoBtn");if(b){b.classList.remove("rec");b.textContent="● Mémo vocal"}
+    const lab=$("#memoLab");if(lab)lab.textContent="Enregistre ta voix, marche sans réseau";
+    if(chunks.length){const bl=new Blob(chunks,{type:mrec&&mrec.mimeType||type||"audio/webm"});pendA.push(bl);const ap=$("#aprev");if(ap)ap.insertAdjacentHTML("beforeend",`<audio controls src="${URL.createObjectURL(bl)}"></audio>`)}mrec=null};
+  mrec.start(1000);const t0=Date.now();
+  const b=$("#memoBtn");b.classList.add("rec");b.textContent="■ Arrêter";
+  mtimer=setInterval(()=>{const s=Math.round((Date.now()-t0)/1000),lab=$("#memoLab");if(lab)lab.textContent="Enregistrement… "+Math.floor(s/60)+":"+pad(s%60);if(s>=300)stopMemo()},500);
+}
+function stopMemo(){try{mrec&&mrec.state!=="inactive"&&mrec.stop()}catch(e){}}
 async function shrink(file,max,q){
   const u=URL.createObjectURL(file),img=new Image();
   await new Promise((r,j)=>{img.onload=r;img.onerror=j;img.src=u});
@@ -590,8 +625,8 @@ $("#impFile").onchange=async e=>{
     $("#iok").disabled=true;
     const notes=[];
     for(const n of (v.notes||[])){const photos=[];for(const p of (n.photos||[])){
-      try{let bl=null;if(typeof p.data==="string"&&p.data.startsWith("data:image/"))bl=await (await fetch(p.data)).blob();else if(p.pid)bl=await pGet(p.pid);
-        if(bl){const pid=p.pid||uid("p-");await pPut(pid,bl);photos.push({pid})}}catch(x){}}
+      try{let bl=null;if(typeof p.data==="string"&&/^data:(image|audio)\//.test(p.data))bl=await (await fetch(p.data)).blob();else if(p.pid)bl=await pGet(p.pid);
+        if(bl){const pid=p.pid||uid("p-");await pPut(pid,bl);photos.push(p.kind==="audio"?{pid,kind:"audio"}:{pid})}}catch(x){}}
       notes.push({...n,id:n.id||uid("n-"),photos})}
     S={tasks:v.tasks,days:v.days||{},notes,actions:(v.actions||[]).map(a=>({...a,id:a.id||uid("a-")}))};
     save();await loadPhotoUrls();closeSheet();toast("Données restaurées.");render();
@@ -666,6 +701,17 @@ function tick(){
 }
 $("#alertOk").onclick=()=>{$("#alert").hidden=true};
 $("#alertDone").onclick=()=>{if(alertTask)setStatus(alertTask.k,alertTask.id,"f");$("#alert").hidden=true};
+$("#micTest").onclick=async()=>{
+  const out=$("#micDiag"),L=[];const ok=(b,t)=>L.push((b?"✅ ":"❌ ")+t);
+  out.textContent="Test en cours… réponds « Autoriser » si le téléphone le demande.";
+  let perm="inconnue";try{perm=(await navigator.permissions.query({name:"microphone"})).state}catch(e){}
+  let got=false;try{const st=await navigator.mediaDevices.getUserMedia({audio:true});st.getTracks().forEach(t=>t.stop());got=true}catch(e){}
+  ok(got,got?"Micro autorisé":"Micro bloqué (autorisation : "+perm+")");
+  ok(!!window.MediaRecorder,"Mémo vocal (marche sans réseau)");
+  ok(!!SR,"Dictée vocale de Chrome");
+  ok(navigator.onLine,navigator.onLine?"Réseau disponible (nécessaire pour la dictée)":"Pas de réseau : dictée impossible, mémo vocal OK");
+  out.innerHTML=L.map(esc).join("<br>")+(got?"":`<div class="card" style="border-color:var(--ko);margin-top:8px"><b>Pour débloquer :</b><br>appui long sur l'icône <b>Ma journée</b> → <b>ⓘ Infos sur l'appli</b> → <b>Autorisations</b> → <b>Micro</b> → <b>Autoriser</b>. Si l'option n'existe pas : Paramètres Android → Applis → <b>Chrome</b> → Autorisations → Micro → Autoriser. Puis ferme et rouvre l'appli.</div>`);
+};
 $("#notifBtn").onclick=async()=>{try{await Notification.requestPermission()}catch(e){}renderTasks()};
 setInterval(tick,20000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
